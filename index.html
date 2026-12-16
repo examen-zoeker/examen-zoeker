@@ -229,7 +229,7 @@ body.nokz .kz{display:none}
 <nav class="nav"><button id="nv-zoek">Zoeken</button><button id="nv-vg">Mijn voortgang</button></nav>
 </header>
 <main class="wrap" id="app"><p style="color:var(--mute)">Examens laden…</p></main>
-<footer class="foot">Examenvragen en correctievoorschriften: College voor Toetsen en Examens (examenblad.nl), ongewijzigd overgenomen. Je voortgang (de vinkjes) wordt alleen in deze browser op dit apparaat bewaard. Er wordt niets naar ons of anderen verstuurd en we gebruiken geen tracking. Andere browser of ander apparaat betekent andere voortgang. Examenzoeker versie 1.9 (16-12-2026). By DOJO.</footer>
+<footer class="foot">Examenvragen en correctievoorschriften: College voor Toetsen en Examens (examenblad.nl), ongewijzigd overgenomen. Je voortgang (de vinkjes) wordt alleen in deze browser op dit apparaat bewaard en nergens naartoe gestuurd. Andere browser of ander apparaat betekent andere voortgang. We tellen anoniem het aantal bezoeken (GoatCounter), zonder cookies. Examenzoeker versie 1.9 (16-12-2026). By DOJO.</footer>
 <script src="app/data.js?v=1.9"></script>
 <script src="app/namen.js"></script>
 <script src="app/beheer.js"></script>
@@ -297,6 +297,8 @@ function head(){
  $('#nv-zoek').toggleAttribute('aria-current',h==='zoeken'||h==='casus');if(h==='zoeken'||h==='casus')$('#nv-zoek').setAttribute('aria-current','page');
  $('#nv-vg').toggleAttribute('aria-current',h==='voortgang');if(h==='voortgang')$('#nv-vg').setAttribute('aria-current','page');
 }
+let gcLast='';
+function gcTel(h){const p='/'+h+(lv&&h!=='start'?'/'+lv:'');if(p===gcLast)return;gcLast=p;let n=0;const go=()=>{const g=window.goatcounter;if(g&&g.count)g.count({path:p,title:p});else if(n++<20)setTimeout(go,500)};go()}
 function render(){
  if(!D)return;
  let h=location.hash.slice(1);
@@ -305,6 +307,7 @@ function render(){
  if(!['start','zoeken','casus','voortgang'].includes(h))h=lv?'zoeken':'start';
  head();
  ({start:vStart,zoeken:vZoek,casus:vCasus,voortgang:vVg})[h]();
+ gcTel(h);
 }
 function vStart(){
  const card=k=>{const d=L[k];const per=d.exams.slice().reverse().map(e=>d.qs.filter(q=>q.ex===e).length);const mx=Math.max(...per);
@@ -499,5 +502,6 @@ if(window.EZB_DATA){D=window.EZB_DATA;prep();
  render()}else{$('#app').innerHTML='<div class="empty">De examengegevens ontbreken. Controleer of de map app naast dit bestand staat.</div>'}
 }
 </script>
+<script data-goatcounter="https://examen-zoeker.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}' async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
