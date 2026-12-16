@@ -359,8 +359,8 @@ function vZoek(){
  <section class="fs wide"><h3>${VTXT[vak].term} ${clr('term')}</h3><div class="term"><input id="tq" autocomplete="off" placeholder="Typ een begrip of de naam van een casus, bijv. ${VTXT[vak].ph}" value="${esc(termQ)}" role="combobox" aria-expanded="false" aria-controls="sug"><div class="sug hidden" id="sug" role="listbox"></div></div>
  ${sel.term.size?`<div class="tags">${[...sel.term].map(t=>`<button class="tag" data-rm="term" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
  <span class="kz">Suggesties uit het tabblad Zoektermen; varianten vinden elkaar (enzymen vindt ook verteringsenzymen).</span></section>
- <section class="fs"><h3>Vraagtype ${clr('vt')}</h3><div class="pills">${pills('vt',D.vt,cVt)}</div></section>
- <section class="fs"><h3>Vraagvorm ${clr('vv')}</h3><div class="pills">${pills('vv',D.vv.filter(v=>v!=='n.b.'),cVv)}</div></section>
+ <section class="fs"><h3>Vraagtype ${clr('vt')}</h3><div class="pills">${pills('vt',D.vt.filter(v=>d.qs.some(q=>q.vt===v)),cVt)}</div></section>
+ <section class="fs"><h3>Vraagvorm ${clr('vv')}</h3><div class="pills">${pills('vv',D.vv.filter(v=>v!=='n.b.'&&d.qs.some(q=>q.vv===v)),cVv)}</div></section>
  ${leastHTML()}
  <section class="fs wide"><h3>Examen ${clr('ex')}</h3><div class="scroll"><div class="ex2" style="grid-template-columns:auto repeat(${years.length},minmax(44px,1fr))"><span></span>${years.slice().reverse().map(y=>`<span class="y">${y}</span>`).join('')}${[1,2].map(t=>`<span class="y yl">tijdvak ${t}</span>`+years.slice().reverse().map(y=>{const e=y+'-'+t;const has=d.exams.includes(e);return `<button class="chip" data-ex="${e}" aria-pressed="${sel.ex.has(e)}"${has?'':' disabled'} aria-label="${y} tijdvak ${t}">${has?(cEx[e]||0):''}</button>`}).join('')).join('')}</div></div>
  <span class="kz">Jaren naast elkaar, tijdvak 1 en 2 als rijen. Het getal is het aantal vragen dat bij je andere filters past.</span></section>
