@@ -1,0 +1,8 @@
+Examenzoeker biologie: website https://examen-zoeker.nl
+
+Een gewone online tool: openen in de browser, niets installeren. Voortgang (vinkjes) staat alleen in de browser van de leerling.
+Casussen tijdelijk verbergen: maak beheer.js met beheer/Casussen verbergen.html (uit de zip) en upload het naar de map app.
+
+Bronnen: centrale examens biologie vmbo GL/TL, havo en vwo, College voor Toetsen en Examens (examenblad.nl),
+deels via NVON (newsroom.nvon.nl). De pdf's zijn ongewijzigd overgenomen.
+Pdf-weergave: pdf.js (Mozilla, Apache-licentie, zie pdfjs/LICENSE).
