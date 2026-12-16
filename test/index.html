@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<base href="/">
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEST Examenzoeker Rodenborch</title>
+<link rel="icon" href="icons/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#262624" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Oefen met echte centrale examens biologie en scheikunde. By DOJO.">
+<style>
+/* VOICE everyday study tool, calm and quiet, like the Claude interface (gebruikerswens)
+   IDEA a library catalogue card drawer: casussen as index cards, filters as the catalogue's tabs
+   PICTURE the live result list itself, each casus card with a bar of matching questions
+   COLOUR warm paper #faf9f5, ink #1f1e1d, clay #c96442 accent, soft sand borders; night #262624
+   TYPE Source Serif 4 for titles + Inter for interface
+   LAYOUT laptop: filter column 320px left, results right; phone: filters fold above results */
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#262624);--card:light-dark(#ffffff,#30302e);--ink:light-dark(#1f1e1d,#f3f1ea);--mute:light-dark(#6b6964,#a9a69c);--line:light-dark(#e6e3d8,#43423d);--soft:light-dark(#f0eee6,#383835);--acc:light-dark(#c96442,#d97757);--accs:light-dark(#f7e6dd,#4a3329);--ok:light-dark(#3f7a4f,#7fbf8e);--oks:light-dark(#e3efe5,#2e3f31)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.15;margin:0;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.brand{font-family:"Source Serif 4",Georgia,serif;font-size:20px;font-weight:600;background:none;border:0;padding:6px 0}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:8px;min-height:38px;font-size:14px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0000001f}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav button,.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;min-height:42px;font-size:15px;font-weight:500}
+.nav button[aria-current=page]{background:var(--soft)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn:hover,.nav button:hover{border-color:var(--mute)}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.kz{display:block;font-size:13px;line-height:1.45;color:var(--acc);background:var(--accs);border-radius:8px;padding:7px 10px;margin:10px 0}
+.kz::before{content:"Ontwerpkeuze · ";font-weight:600}
+body.nokz .kz{display:none}
+.banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mute);padding:10px max(4vw,16px);background:var(--soft)}
+.banner label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.banner input{width:18px;height:18px;accent-color:var(--acc)}
+.hidden{display:none!important}
+/* start */
+.start{max-width:900px;margin:6vh auto 0}
+.start h1{font-size:clamp(32px,5vw,48px)}
+.start p.lead{color:var(--mute);font-size:17px;margin:12px 0 28px}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.lvc{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:24px;display:grid;gap:14px;transition:border-color .15s,transform .15s}
+.lvc:hover{border-color:var(--acc);transform:translateY(-2px)}
+.lvc h2{font-size:34px}
+.lvc .nums{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.lvc .nums b{display:block;color:var(--ink);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.drawer{display:flex;gap:3px;height:34px;align-items:flex-end}
+.drawer i{flex:1;background:var(--line);border-radius:2px 2px 0 0}
+.lvc:hover .drawer i{background:var(--accs)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px;line-height:1.2}
+.pill small{color:var(--mute);font-variant-numeric:tabular-nums;margin-left:2px}
+.pill:hover{border-color:var(--mute)}
+.pill[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.pill[aria-pressed=true] small{color:#ffffffcc}
+.pill.zero{opacity:.45}
+.sub{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:grid;gap:10px}
+.subh{font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+.subh button{border:0;background:none;color:var(--acc);font-size:13px}
+.cg{display:grid;gap:6px}
+.cg .grp{margin:0}
+.hint{margin:10px 0 0;font-size:13.5px;color:var(--mute)}
+.ex2{display:grid;gap:4px;align-items:center;min-width:560px}
+.ex2 .y{font-size:13px;color:var(--mute);text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ex2 .yl{text-align:left;padding-right:6px}
+.fs{padding:14px 16px}
+.fs h3{margin-bottom:10px}
+/* zoeken */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;align-items:start}
+.side .rhead{margin-bottom:4px;align-items:center}
+.side h2{font-family:Inter,system-ui,sans-serif;font-size:14px;font-weight:600}
+.rn{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.rsub{font-size:13.5px;color:var(--mute);margin:0 0 10px}
+.rl{display:grid;gap:2px}
+.rr{display:grid;gap:0;text-align:left;border:0;background:none;border-radius:8px;padding:7px 8px;width:100%}
+.rr:hover{background:var(--card)}
+.rt{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.fhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.fhead h1{font-size:clamp(28px,3.6vw,40px)}
+.fhead p{margin:0;color:var(--mute);font-size:15px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.fs.wide{grid-column:1/-1}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px}
+.cols>div{break-inside:avoid}
+.side{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:14px}
+.side .cas{padding:12px 14px;gap:4px 12px}
+.side .cas{grid-template-columns:minmax(0,1fr)}
+.side .score{text-align:left;display:flex;gap:6px;align-items:baseline;order:-1}
+.side .cas h2{font-size:17px}
+.side .score b{font-size:20px}
+.side .qbar span{min-width:24px;height:22px;font-size:12px;padding:0 4px}
+.fdone{display:none}
+.fs h3{font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fs h3 button{border:0;background:none;color:var(--acc);font-size:13px;font-weight:500;padding:4px}
+.opts{display:grid;gap:2px}
+.opt{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font-size:14px;cursor:pointer;line-height:1.3}
+.opt:hover{background:var(--soft)}
+.opt input{width:17px;height:17px;accent-color:var(--acc);flex:none;margin:0}
+.opt span{flex:1}
+.opt small{color:var(--mute);font-variant-numeric:tabular-nums;font-size:13px}
+.opt.zero{opacity:.45}
+.grp{font-size:12.5px;color:var(--mute);margin:10px 8px 2px}
+.ex{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 6px;align-items:center;font-size:14px}
+.ex .y{color:var(--mute);font-variant-numeric:tabular-nums;padding-right:4px;font-size:13px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px;font-size:13.5px;min-height:34px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip:disabled{visibility:hidden}
+.term{position:relative}
+.term input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0000001a;z-index:4;max-height:280px;overflow:auto;padding:4px}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 10px;border-radius:7px;font-size:14px}
+.sug button:hover,.sug button.on{background:var(--soft)}
+.sug small{color:var(--mute)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--accs);color:var(--ink);border:0;border-radius:999px;padding:5px 10px;font-size:13.5px}
+.tag::after{content:"×";color:var(--acc);font-weight:600}
+.rhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.rhead h1{font-size:clamp(26px,3.4vw,34px)}
+.rhead p{margin:0;color:var(--mute);font-size:14px}
+.active{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.list{display:grid;gap:10px}
+.cas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 18px;transition:border-color .15s}
+.cas:hover{border-color:var(--mute)}
+.cas h2{font-size:20px}
+.meta{font-size:13.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.score{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}
+.score b{display:block;font-size:24px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.qbar{grid-column:1/-1;display:flex;gap:3px;flex-wrap:wrap}
+.qbar span{min-width:30px;height:26px;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--mute);font-size:12.5px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.qbar span.hit{background:var(--acc);color:#fff}
+.done{display:inline-flex;gap:5px;align-items:center;color:var(--ok);background:var(--oks);border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:500}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:32px;text-align:center;color:var(--mute)}
+.more{margin-top:12px;width:100%}
+/* casus */
+.rel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:8px 0 12px;display:grid;gap:8px}
+.rel p{margin:0}
+.back{border:0;background:none;color:var(--mute);padding:8px 0;font-size:15px;min-height:42px}
+.chead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:end;margin:8px 0 20px}
+.chead h1{font-size:clamp(30px,4.4vw,44px)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.pdf{border:1px solid var(--line);background:var(--card);border-radius:14px;overflow:hidden;margin:12px 0 24px}
+.pdfbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.page{height:340px;display:grid;place-items:center;background:repeating-linear-gradient(0deg,var(--soft) 0 1px,transparent 1px 22px),var(--bg);color:var(--mute);text-align:center;padding:24px;font-size:15px}
+.page div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 22px;max-width:460px}
+.src{font-size:13px;color:var(--mute);padding:8px 14px;border-top:1px solid var(--line)}
+.qt{width:100%;border-collapse:collapse;font-size:14.5px}
+.qt th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;border-bottom:1px solid var(--line);padding:8px 10px}
+.qt td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+.qt tr.hit td{background:color-mix(in srgb,var(--accs) 60%,transparent)}
+.qt tr.hit td:first-child{box-shadow:inset 3px 0 var(--acc)}
+.qt .n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.qt .tm{color:var(--mute);font-size:13.5px}
+.scroll{overflow-x:auto}
+/* voortgang */
+.pg h1{font-size:clamp(30px,4.4vw,44px);margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{display:block;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:14px}
+.meter{height:8px;border-radius:4px;background:var(--soft);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.reset{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;margin:20px 0}
+.reset .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.reset input[type=date]{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:42px}
+.msg{font-size:14px;color:var(--ok)}
+.dl{display:grid;gap:6px}
+.dl button{display:flex;justify-content:space-between;gap:12px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;font-size:15px}
+.dl small{color:var(--mute);white-space:nowrap}
+@media(max-width:860px){
+.grid{grid-template-columns:minmax(0,1fr);gap:20px}
+.fgrid{grid-template-columns:minmax(0,1fr)}
+.side{position:static;max-height:none;overflow:visible}
+.fdone{display:block;width:100%;position:sticky;bottom:12px;margin-top:14px;z-index:3;box-shadow:0 4px 16px #00000026}
+}
+@media(max-width:600px){
+.top{position:static}
+.nav{margin-left:0;width:100%}
+.nav button{flex:1}
+.chead{grid-template-columns:minmax(0,1fr)}
+.cas{grid-template-columns:minmax(0,1fr)}
+.score{text-align:left;display:flex;gap:8px;align-items:baseline}
+.score b{display:inline;font-size:20px}
+.qt thead{display:none}
+.qt tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.qt td{border:0;padding:2px 8px}
+.qt td.c{grid-column:2}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.kz{display:none!important}
+.pdfv{display:block;width:100%;height:min(78vh,900px);border:0;background:var(--bg)}
+.foot{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 32px;font-size:13px;color:var(--mute)}
+/* 1.7: knoppenbalk casus altijd in beeld */
+.cbar{position:sticky;top:var(--toph,0px);z-index:4;background:var(--bg);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 0;margin:0 0 4px;border-bottom:1px solid var(--line)}
+.cbar .acts{margin:0}
+.cbt{font-weight:600;font-size:15px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbt small{font-weight:400;color:var(--mute);margin-left:8px;font-size:13.5px}
+.btn.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.anm{font-size:14px;background:var(--accs);border-radius:10px;padding:8px 12px;margin:8px 0}
+.anm a{color:var(--acc)}
+#pdf{scroll-margin-top:calc(var(--toph,0px) + var(--cbarh,62px) + 8px)}
+#pdf .pdf{margin-top:8px}
+#pdf .pdfv{height:max(420px,calc(100vh - var(--toph,0px) - var(--cbarh,62px) - 110px))}
+@media(max-width:600px){.pdfv{height:calc(100dvh - 150px);min-height:420px}.pdfbar{flex-wrap:wrap;gap:4px}
+ .brand{font-size:17px;text-align:left}.brand span{display:block;margin:2px 0 0!important}
+ .top{gap:8px 12px}.nav button{min-height:38px;padding:6px 8px;font-size:14px;white-space:nowrap}.top{padding-top:max(8px,env(safe-area-inset-top))}}
+.inst{display:inline-flex;align-items:center;gap:6px}
+.hint{margin-top:18px;font-size:14px;color:var(--mute)}
+.offl{margin-top:24px}.offl p{color:var(--mute);margin:6px 0 12px}.offl .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(display-mode:standalone){.foot{padding-bottom:max(32px,env(safe-area-inset-bottom))}}
+</style>
+</head>
+<body>
+<header class="top">
+<button class="brand" id="home">Examenzoeker Rodenborch <span style="font:500 12px system-ui,sans-serif;color:var(--mute);margin-left:6px">versie 2.0 · By DOJO</span></button>
+<div class="seg" role="group" aria-label="Niveau"><button id="lv-vmbo-t" aria-pressed="false">vmbo-t</button><button id="lv-havo" aria-pressed="false">havo</button><button id="lv-vwo" aria-pressed="false">vwo</button></div>
+<div class="seg" role="group" aria-label="Vak"><button id="vk-biologie" aria-pressed="false">biologie</button><button id="vk-scheikunde" aria-pressed="false">scheikunde</button></div>
+<nav class="nav"><button id="nv-zoek">Zoeken</button><button id="nv-vg">Mijn voortgang</button></nav>
+</header>
+<main class="wrap" id="app"><p style="color:var(--mute)">Examens laden…</p></main>
+<footer class="foot">Examenvragen en correctievoorschriften: College voor Toetsen en Examens (examenblad.nl), ongewijzigd overgenomen. Je voortgang (de vinkjes) wordt alleen in deze browser op dit apparaat bewaard en nergens naartoe gestuurd. Andere browser of ander apparaat betekent andere voortgang. We tellen anoniem het aantal bezoeken (GoatCounter), zonder cookies. Examenzoeker versie 2.0 (16-12-2026). By DOJO.</footer>
+<script src="app/data.js?v=1.9"></script>
+<script src="app/data-sk.js?v=2.0"></script>
+<script src="app/namen.js"></script>
+<script src="app/beheer.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nl=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const stem=w=>w.replace(/('s|en|s|e)$/,'');
+const stemAll=s=>norm(s).split(' ').map(stem).join(' ');
+const F=['ex','hc','co','vt','vv','term'];
+const VAKD={biologie:window.EZB_DATA,scheikunde:window.EZB_SK},VAKN=Object.keys(VAKD).filter(k=>VAKD[k]);
+const VTXT={biologie:{term:'Biologische term',ph:'osmose, enzym, allel',uwb:'Bijlage'},scheikunde:{term:'Scheikundig begrip',ph:'waterstofbrug, titratie, blokschema',uwb:'Uitwerkbijlage'}};
+let vak=(v=>VAKN.includes(v)?v:null)(store.get('ezb-vak',null));
+const VP=()=>vak==='biologie'?'':vak+':';
+let D=null,lv=(v=>['vmbo-t','havo','vwo'].includes(v)?v:null)(store.get('ezb-niveau',null)),done=store.get('ezb-gemaakt',{});
+let sel={ex:new Set(),hc:new Set(),co:new Set(),vt:new Set(),vv:new Set(),term:new Set()};
+let cur=null,shown=30,termQ='',sugI=-1,filtOpen=false,pdfOpen=null;
+let L={};const LL={};
+const hid=(k,id)=>{let h=0x811c9dc5;const s=k+'|'+id;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+function verborgen(k){const t=today(),B=window.EZB_BEHEER||{};return new Set((B.v||[]).filter(x=>!x[1]||x[1]>=t).map(x=>x[0]))}
+function prep(){
+ for(const vk of VAKN){D=VAKD[vk];L=LL[vk]={};
+ for(const k of ['vmbo-t','havo','vwo']){if(!D[k])continue;
+  const VB=verborgen(vk==='biologie'?k:vk+':'+k);
+  const qs=D[k].q.filter(r=>!VB.has(hid(vk==='biologie'?k:vk+':'+k,r[0]+'|'+r[7]))).map(r=>({ex:r[0],nr:r[1],pt:r[2],hc:r[3],co:r[4],vt:r[5],vv:r[6],ctx:r[7],terms:r[8]?r[8].split(/;\s*/).filter(Boolean):[]}));
+  const hk=vk==='biologie'?k:vk+':'+k;
+  qs.forEach(q=>{q.tn=q.terms.map(stemAll);q.tt=q.terms.map(tokT)});
+  const cm=new Map();
+  qs.forEach(q=>{const id=q.ex+'|'+q.ctx;if(!cm.has(id))cm.set(id,{id,ex:q.ex,ctx:q.ctx,qs:[]});cm.get(id).qs.push(q)});
+  const cnt={};qs.forEach(q=>q.terms.forEach(t=>{const n=stemAll(t);cnt[n]=(cnt[n]||0)+1}));
+  const terms=D[k].t.map(t=>({t,n:stemAll(t),c:cnt[stemAll(t)]||0}));
+  const exams=[...new Set(qs.map(q=>q.ex))].sort().reverse();
+  const casT=[...cm.values()].map(c=>({t:CP+c.ctx,n:stemAll(c.ctx),c:c.qs.length,ex:c.ex,naam:c.ctx}));
+  L[k]={qs,cas:[...cm.values()],terms,exams,casT};
+ }}
+ useVak(vak||'biologie');
+}
+function useVak(v){D=VAKD[v];L=LL[v]}
+const CAT=()=>(D.catl&&D.catl[lv])||D.cat;
+const key=c=>VP()+lv+'|'+c.id;
+function save(){store.set('ezb-gemaakt',done)}
+const stemW=w=>{const r=w.replace(/(en|s|e)$/,'');return r.length>=4?r:w};
+const NOPREF={vrucht:['vruchtbaar'],tandbe:['tandbed'],pigment:['pigmentos']};
+const NOHEAD={ader:['slagader','blader'],nier:['bijnier'],darm:['slokdarm'],rijk:[''],koort:['hooikoort']};
+const tokT=s=>norm(s).split(' ').filter(Boolean).map(stemW);
+const seqIn=(a,b,head)=>{for(let i=0;i+a.length<=b.length;i++){let ok=true;for(let j=0;j<a.length;j++){const x=b[i+j],y=a[j];if(!(x===y||(head&&a.length===1&&y.length>=4&&x.endsWith(y)&&!(NOHEAD[y]||[]).some(z=>x.endsWith(z)))||(head&&a.length===1&&y.length>=6&&x.startsWith(y)&&!(NOPREF[y]||[]).some(z=>x.startsWith(z))))){ok=false;break}}if(ok)return true}return false};
+const termMatch=(S,Q)=>seqIn(S,Q,true)||(S.length>1&&seqIn(Q,S,false));
+const CP='Casus: ';
+function termHit(q,set){for(const t of set){if(t.startsWith(CP)){if(q.ctx===t.slice(CP.length))return true;continue}const S=tokT(t);if(q.tt.some(Q=>termMatch(S,Q)))return true}return false}
+function pass(q,skip){
+ for(const f of F){if(f===skip||!sel[f].size)continue;
+  if(f==='term'){if(!termHit(q,sel.term))return false}
+  else if(f==='co'){if(!sel.co.has(q.co)&&CAT().some(c=>c[0]===q.hc&&sel.co.has(c[1])))return false}
+  else if(!sel[f].has(q[f]))return false}
+ return true}
+const any=()=>F.some(f=>sel[f].size);
+function results(){
+ const out=[];
+ for(const c of L[lv].cas){const hit=c.qs.filter(q=>pass(q));if(hit.length)out.push({c,hit})}
+ out.sort((a,b)=>b.hit.length-a.hit.length||(b.hit.length/b.c.qs.length-a.hit.length/a.c.qs.length)||(b.hit.reduce((s,q)=>s+q.pt,0)-a.hit.reduce((s,q)=>s+q.pt,0))||b.c.ex.localeCompare(a.c.ex));
+ if(!any())out.sort((a,b)=>b.c.ex.localeCompare(a.c.ex)||a.c.qs[0].nr-b.c.qs[0].nr);
+ return out}
+function facet(f){const m={};for(const q of L[lv].qs)if(pass(q,f))m[q[f]]=(m[q[f]]||0)+1;return m}
+function setLv(v){lv=v;store.set('ezb-niveau',v);F.forEach(f=>sel[f].clear());shown=30;cur=null}
+function setVak(v){vak=v;store.set('ezb-vak',v);useVak(v);F.forEach(f=>sel[f].clear());shown=30;cur=null;termQ=''}
+function go(h){if(location.hash==='#'+h)render();else location.hash=h}
+function head(){
+ ['vmbo-t','havo','vwo'].forEach(k=>$('#lv-'+k).setAttribute('aria-pressed',lv===k));
+ ['biologie','scheikunde'].forEach(k=>{const b=$('#vk-'+k);if(b){b.setAttribute('aria-pressed',vak===k&&location.hash!=='#start'&&location.hash!=='#vak');b.hidden=!VAKN.includes(k)}});
+ const h=location.hash.slice(1);
+ $('#nv-zoek').toggleAttribute('aria-current',h==='zoeken'||h==='casus');if(h==='zoeken'||h==='casus')$('#nv-zoek').setAttribute('aria-current','page');
+ $('#nv-vg').toggleAttribute('aria-current',h==='voortgang');if(h==='voortgang')$('#nv-vg').setAttribute('aria-current','page');
+}
+let gcLast='';
+function gcTel(h){const p='/'+h+(lv&&h!=='start'?(vak&&vak!=='biologie'&&h!=='vak'?'/'+vak:'')+'/'+lv:'');if(p===gcLast)return;gcLast=p;let n=0;const go=()=>{const g=window.goatcounter;if(g&&g.count)g.count({path:p,title:p});else if(n++<20)setTimeout(go,500)};go()}
+function render(){
+ if(!D)return;
+ let h=location.hash.slice(1);
+ if(!lv&&h!=='start')h='start';
+ if(lv&&!vak&&['zoeken','casus','voortgang'].includes(h))h='vak';
+ if(lv&&vak&&!LL[vak][lv]&&h!=='start')h='vak';
+ if(h==='casus'&&!cur)h='zoeken';
+ if(!['start','vak','zoeken','casus','voortgang'].includes(h))h=lv?'zoeken':'start';
+ head();
+ ({start:vStart,vak:vVak,zoeken:vZoek,casus:vCasus,voortgang:vVg})[h]();
+ gcTel(h);
+}
+function vStart(){
+ const card=k=>{const vs=VAKN.filter(v=>LL[v][k]);const nc=vs.reduce((t,v)=>t+LL[v][k].cas.length,0),nq=vs.reduce((t,v)=>t+LL[v][k].qs.length,0);
+  return `<button class="lvc" data-lv="${k}"><h2>${k}</h2><div class="nums"><span><b>${vs.length}</b>${vs.length===1?'vak':'vakken'}</span><span><b>${nc}</b>casussen</span><span><b>${nq}</b>vragen</span></div><span style="color:var(--mute);font-size:14px">${vs.join(' en ')}</span></button>`};
+ $('#app').innerHTML=`<section class="start"><h1>Oefen met echte centrale examens</h1><p class="anm">Testversie met scheikunde (niet openbaar gelinkt). Vinkjes voor biologie zijn dezelfde als op de gewone site.</p><p class="lead">Kies je niveau en daarna je vak. Dan zoek je casussen op onderwerp, begrip of vraagsoort en open je de vragen en antwoorden van het centraal examen.</p><div class="lv">${card('vmbo-t')}${card('havo')}${card('vwo')}</div>
+ ${instHint()}</section>`;
+ document.querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{setLv(b.dataset.lv);go('vak')});
+}
+function vVak(){
+ const card=v=>{const d=LL[v][lv];if(!d)return '';const per=d.exams.slice().reverse().map(e=>d.qs.filter(q=>q.ex===e).length);const mx=Math.max(...per);
+  return `<button class="lvc" data-vak="${v}"><h2>${v}</h2><div class="nums"><span><b>${d.exams.length}</b>examens</span><span><b>${d.cas.length}</b>casussen</span><span><b>${d.qs.length}</b>vragen</span></div><div class="drawer" aria-hidden="true">${per.map(n=>`<i style="height:${Math.round(n/mx*100)}%"></i>`).join('')}</div><span style="color:var(--mute);font-size:14px">CE ${esc(d.exams.at(-1).slice(0,4))} t/m ${esc(d.exams[0].slice(0,4))}, tijdvak 1 en 2</span></button>`};
+ $('#app').innerHTML=`<section class="start"><h1>Kies je vak</h1><p class="lead">Niveau ${esc(lv)}. Wisselen van niveau of vak kan ook bovenin.</p><div class="lv">${VAKN.map(card).join('')}</div></section>`;
+ document.querySelectorAll('[data-vak]').forEach(b=>b.onclick=()=>{setVak(b.dataset.vak);go('zoeken')});
+}
+function pills(f,vals,cnt){return vals.map(v=>`<button class="pill${cnt[v]?'':' zero'}" data-pf="${f}" data-v="${esc(v)}" aria-pressed="${sel[f].has(v)}">${esc(v)} <small>${cnt[v]||0}</small></button>`).join('')}
+function optList(f,vals,cnt){return vals.map(v=>`<label class="opt${cnt[v]?'':' zero'}"><input type="checkbox" data-f="${f}" value="${esc(v)}"${sel[f].has(v)?' checked':''}><span>${esc(v)}</span><small>${cnt[v]||0}</small></label>`).join('')}
+function vZoek(){
+ const d=L[lv],R=results(),nq=R.reduce((s,r)=>s+r.hit.length,0);
+ const cHc=facet('hc'),cCo=facet('co'),cVt=facet('vt'),cVv=facet('vv'),cEx=facet('ex');
+ const hcs=[...new Set(CAT().map(c=>c[0]))];
+ const years=[...new Set(d.exams.map(e=>e.slice(0,4)))];
+ const coGroups=sel.hc.size?hcs.filter(h=>sel.hc.has(h)).map(h=>`<div class="cg"><span class="grp">${esc(h)}</span><div class="pills">`+pills('co',CAT().filter(c=>c[0]===h).map(c=>c[1]),cCo)+'</div></div>').join(''):'';
+ const nf=F.reduce((s,f)=>s+sel[f].size,0);
+ const clr=f=>sel[f].size?`<button data-clr="${f}">Wis</button>`:'';
+ const act=F.flatMap(f=>[...sel[f]].map(v=>`<button class="tag" data-rm="${f}" data-v="${esc(v)}" aria-label="Verwijder ${esc(v)}">${esc(v)}</button>`)).join('');
+ $('#app').innerHTML=`<div class="grid"><section class="filters">
+ <div class="fhead"><h1>Stel je oefenset samen</h1><p>${nf?`${nf} ${nf===1?'filter':'filters'} actief · <button class="tag" data-clr="all" style="background:none;padding:2px 4px">alles wissen</button>`:`${vak} ${lv} · ${d.exams.length} examens, ${d.qs.length} vragen`}</p></div>
+ <span class="kz">De filters hebben de hoofdrol; rechts zie je alleen in een smal vak welke casussen overblijven. Binnen één filter is het "of" (2023-1 of 2024-1), tussen filters "en".</span>
+ <div class="fgrid">
+ <section class="fs wide"><h3>Onderwerp ${sel.hc.size||sel.co.size?`<button data-clr="hc">Wis</button>`:''}</h3><div class="pills">${pills('hc',hcs,cHc)}</div>
+ ${sel.hc.size?`<div class="sub"><div class="subh">Verfijn op concept ${clr('co')}</div>${coGroups}</div>`:`<p class="hint">Kies een hoofdcategorie om op concept te verfijnen.</p>`}
+ <span class="kz">Hoofdcategorie en concept zitten in één vak: concepten verschijnen pas als je een hoofdcategorie kiest. Dat scheelt een lange lijst.</span></section>
+ <section class="fs wide"><h3>${VTXT[vak].term} ${clr('term')}</h3><div class="term"><input id="tq" autocomplete="off" placeholder="Typ een begrip of de naam van een casus, bijv. ${VTXT[vak].ph}" value="${esc(termQ)}" role="combobox" aria-expanded="false" aria-controls="sug"><div class="sug hidden" id="sug" role="listbox"></div></div>
+ ${sel.term.size?`<div class="tags">${[...sel.term].map(t=>`<button class="tag" data-rm="term" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
+ <span class="kz">Suggesties uit het tabblad Zoektermen; varianten vinden elkaar (enzymen vindt ook verteringsenzymen).</span></section>
+ <section class="fs"><h3>Vraagtype ${clr('vt')}</h3><div class="pills">${pills('vt',D.vt,cVt)}</div></section>
+ <section class="fs"><h3>Vraagvorm ${clr('vv')}</h3><div class="pills">${pills('vv',D.vv.filter(v=>v!=='n.b.'),cVv)}</div></section>
+ ${leastHTML()}
+ <section class="fs wide"><h3>Examen ${clr('ex')}</h3><div class="scroll"><div class="ex2" style="grid-template-columns:auto repeat(${years.length},minmax(44px,1fr))"><span></span>${years.slice().reverse().map(y=>`<span class="y">${y}</span>`).join('')}${[1,2].map(t=>`<span class="y yl">tijdvak ${t}</span>`+years.slice().reverse().map(y=>{const e=y+'-'+t;const has=d.exams.includes(e);return `<button class="chip" data-ex="${e}" aria-pressed="${sel.ex.has(e)}"${has?'':' disabled'} aria-label="${y} tijdvak ${t}">${has?(cEx[e]||0):''}</button>`}).join('')).join('')}</div></div>
+ <span class="kz">Jaren naast elkaar, tijdvak 1 en 2 als rijen. Het getal is het aantal vragen dat bij je andere filters past.</span></section>
+ </div>
+ ${any()?`<button class="btn pri fdone" id="fdone">Bekijk ${R.length} ${R.length===1?'casus':'casussen'}</button>`:``}
+ </section>
+ <aside class="side" id="res"><div class="rhead"><h2>Overgebleven casussen</h2><b class="rn">${any()?R.length:'–'}</b></div>
+ ${any()?(R.length?`<p class="rsub">${nq} passende vragen · meeste eerst</p><div class="rl">${R.slice(0,shown).map(rowHTML).join('')}</div>${R.length>shown?`<button class="btn more" id="more">Toon meer (${R.length-shown})</button>`:''}`:`<p class="rsub">Geen casus past. Haal een filter weg.</p>`):`<p class="rsub">Kies filters. Hier verschijnen de casussen die overblijven, met het aantal passende vragen.</p><p class="rsub">Nu beschikbaar: ${d.cas.length} casussen.</p>`}
+ <span class="kz">Dit vak blijft bewust klein en sober: alleen naam, examen en aantal passende vragen. Zonder filters toont het nog geen lijst.</span>
+ </aside></div>`;
+ bindZoek(R);
+}
+function least(){
+ const d=L[lv],ids=new Set(Object.keys(done).filter(k=>k.startsWith(VP()+lv+'|')).map(k=>k.slice((VP()+lv).length+1)));
+ if(!ids.size)return null;
+ const tot={},did={};
+ for(const c of d.cas){const m=ids.has(c.id);for(const q of c.qs){tot[q.co]=(tot[q.co]||0)+1;if(m)did[q.co]=(did[q.co]||0)+1}}
+ const hcOf=Object.fromEntries(CAT().map(c=>[c[1],c[0]]));
+ return Object.keys(tot).filter(co=>hcOf[co]).map(co=>({co,hc:hcOf[co],n:tot[co],k:did[co]||0,p:(did[co]||0)/tot[co]}))
+  .sort((a,b)=>a.p-b.p||b.n-a.n||a.co.localeCompare(b.co)).slice(0,5)}
+function leastHTML(){
+ const r=least();
+ return `<section class="fs wide" id="least"><h3>Minst geoefend</h3>${r?`<div class="pills">${r.map(x=>`<button class="pill" data-least="${esc(x.co)}" data-hc="${esc(x.hc)}" aria-pressed="${sel.co.has(x.co)}" title="${esc(x.hc)}: ${x.k} van ${x.n} vragen geoefend">${esc(x.co)} <small>${Math.round(x.p*100)}% geoefend</small></button>`).join('')}</div><p class="hint">Op basis van de casussen die je als gemaakt hebt gemarkeerd. Klik om casussen over dat onderwerp te zoeken.</p>`:`<p class="hint">Nog niets gemaakt in ${esc(vak)} ${esc(lv)}. Markeer casussen als gemaakt, dan zie je hier de 5 onderwerpen die je het minst hebt geoefend.</p>`}</section>`}
+function rowHTML(r){const c=r.c,dn=done[key(c)];return `<button class="rr" data-id="${esc(c.id)}"><span class="rt">${dn?'<span style="color:var(--ok)">✓ </span>':''}${esc(c.ctx)}</span><span class="rm">${r.hit.length} van ${c.qs.length} vragen · ${esc(c.ex)}</span></button>`}
+function cardHTML(r){
+ const c=r.c,hs=new Set(r.hit),dn=done[key(c)],pts=c.qs.reduce((s,q)=>s+q.pt,0);
+ const [y,t]=c.ex.split('-');
+ return `<button class="cas" data-id="${esc(c.id)}"><div><h2>${esc(c.ctx)}</h2><div class="meta"><span>${y} tijdvak ${t}</span><span>${c.qs.length} vragen · ${pts} punten</span>${dn?`<span class="done">✓ gemaakt ${esc(nl(dn))}</span>`:''}</div></div>
+ <div class="score">${any()?`<b>${r.hit.length}</b>van ${c.qs.length} passend`:`<b>${c.qs.length}</b>vragen`}</div>
+ <div class="qbar" aria-hidden="true">${c.qs.map(q=>`<span class="${any()&&hs.has(q)?'hit':''}">${q.nr}</span>`).join('')}</div></button>`}
+function bindZoek(R){
+ const app=$('#app');
+ app.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{const f=b.dataset.pf,v=b.dataset.v,st=sel[f];st.has(v)?st.delete(v):st.add(v);if(f==='hc'){const keep=new Set(CAT().filter(c=>sel.hc.has(c[0])).map(c=>c[1]));[...sel.co].forEach(c=>keep.has(c)||sel.co.delete(c))}shown=30;keepScroll(vZoek)});
+ app.querySelectorAll('input[data-f]').forEach(i=>i.onchange=()=>{const s=sel[i.dataset.f];i.checked?s.add(i.value):s.delete(i.value);if(i.dataset.f==='hc'&&!i.checked){const keep=new Set(CAT().filter(c=>sel.hc.size===0||sel.hc.has(c[0])).map(c=>c[1]));[...sel.co].forEach(c=>keep.has(c)||sel.co.delete(c))}shown=30;keepScroll(vZoek)});
+ app.querySelectorAll('[data-least]').forEach(b=>b.onclick=()=>{const co=b.dataset.least,hc=b.dataset.hc;if(sel.co.has(co))sel.co.delete(co);else{sel.hc.add(hc);sel.co.add(co)}shown=30;keepScroll(vZoek)});
+ app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=b.dataset.ex;sel.ex.has(e)?sel.ex.delete(e):sel.ex.add(e);shown=30;keepScroll(vZoek)});
+ app.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{const f=b.dataset.clr;(f==='all'?F:f==='hc'?['hc','co']:[f]).forEach(x=>sel[x].clear());keepScroll(vZoek)});
+ app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sel[b.dataset.rm].delete(b.dataset.v);keepScroll(vZoek)});
+ app.querySelectorAll('.cas,.rr').forEach(b=>b.onclick=()=>{const r=R.find(x=>x.c.id===b.dataset.id);cur={c:r.c,hit:any()?new Set(r.hit):new Set()};pdfOpen='v';go('casus');scrollTo(0,0)});
+ const fd=$('#fdone');if(fd)fd.onclick=()=>$('#res').scrollIntoView({behavior:'smooth'});const m=$('#more');if(m)m.onclick=()=>{shown+=30;keepScroll(vZoek)};
+
+ const tq=$('#tq'),sg=$('#sug');
+ const show=()=>{const n=stemAll(tq.value);termQ=tq.value;sugI=-1;
+  if(!n){sg.classList.add('hidden');tq.setAttribute('aria-expanded','false');return}
+  const m=L[lv].terms.filter(t=>t.n.includes(n)&&!sel.term.has(t.t)).sort((a,b)=>(b.n.startsWith(n))-(a.n.startsWith(n))||b.c-a.c).slice(0,10)
+   .concat(n.length>=3?L[lv].casT.filter(t=>t.n.includes(n)&&!sel.term.has(t.t)).sort((a,b)=>(b.n.startsWith(n))-(a.n.startsWith(n))||b.ex.localeCompare(a.ex)).slice(0,4):[]);
+  sg.innerHTML=m.length?m.map((t,i)=>`<button role="option" data-t="${esc(t.t)}"><span>${t.naam?'Casus: '+esc(t.naam):esc(t.t)}</span><small>${t.naam?esc(t.ex):t.c+' vr'}</small></button>`).join(''):`<div style="padding:10px;color:var(--mute);font-size:14px">Geen term of casus gevonden.</div>`;
+  sg.classList.remove('hidden');tq.setAttribute('aria-expanded','true');
+  sg.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(b.dataset.t)})};
+ const pick=t=>{sel.term.add(t);termQ='';shown=30;keepScroll(vZoek);setTimeout(()=>$('#tq')?.focus(),0)};
+ tq.oninput=show;tq.onfocus=show;tq.onblur=()=>setTimeout(()=>sg.classList.add('hidden'),120);
+ tq.onkeydown=e=>{const bs=[...sg.querySelectorAll('button')];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!bs.length)return;sugI=(sugI+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===sugI))}
+  else if(e.key==='Enter'){e.preventDefault();if(bs[sugI<0?0:sugI])pick(bs[sugI<0?0:sugI].dataset.t)}
+  else if(e.key==='Escape')sg.classList.add('hidden')};
+}
+function keepScroll(fn){const y=scrollY;fn();scrollTo(0,y)}
+function vCasus(){
+ const ci=(D[lv].c||{})[cur.c.id];
+ const c=cur.c,dn=done[key(c)],[y,t]=c.ex.split('-'),pts=c.qs.reduce((s,q)=>s+q.pt,0);
+ const first=c.qs[0].nr,last=c.qs.at(-1).nr;
+ const pdfName={v:'Opgavenbundel',a:'Correctievoorschrift',b:'Uitwerkbijlage'};
+ $('#app').innerHTML=`<button class="back" id="back">← Terug naar resultaten</button>
+ <div class="chead"><div><h1>${esc(c.ctx)}</h1><div class="meta" style="margin-top:8px;font-size:15px"><span>${lv} ${y} tijdvak ${t}</span></div></div>
+ <div>${dn?`<button class="btn" id="mk" style="color:var(--ok)">✓ Gemaakt op ${esc(nl(dn))} · ongedaan maken</button>`:`<button class="btn acc" id="mk">Markeer als gemaakt</button>`}</div></div>
+ <div class="rel">${cur.hit.size?`<p><b>${cur.hit.size} van ${c.qs.length} vragen</b> passen bij je filters (${Math.round(cur.hit.size/c.qs.length*100)}%)</p>`:`<p><b>${c.qs.length} vragen</b> in deze casus</p>`}<div class="qbar" aria-hidden="true">${c.qs.map(q=>`<span class="${cur.hit.has(q)?'hit':''}">${q.nr}</span>`).join('')}</div></div>
+ <span class="kz">Alleen naam, jaar, tijdvak en relevantie: geen categorie, termen of punten per vraag, zodat het scherm niets over de antwoorden verklapt.</span>
+ <div class="cbar" id="cbar"><span class="cbt">${esc(c.ctx)}<small>${lv} ${y}-${t}</small></span><div class="acts"><button class="btn tab" data-pdf="v" aria-pressed="${pdfOpen==='v'}">Vragen</button><button class="btn acc" id="ans" title="Opent het correctievoorschrift in een apart venster, bij deze casus">Antwoorden ↗</button>${ci&&ci[2]?`<button class="btn tab" data-pdf="b" aria-pressed="${pdfOpen==='b'}">${VTXT[vak].uwb}</button>`:''}</div></div>
+ <p class="anm" id="anm" hidden></p>${extHTML(c,ci)}
+ <span class="kz">De knop Bijlage staat er alleen als de casus een uitwerkbijlage heeft (havo 12 casussen, vwo 4).</span>
+ <div id="pdf">${pdfOpen?pdfHTML(pdfOpen,c,ci):''}</div>`;
+ $('#back').onclick=()=>go('zoeken');
+ $('#mk').onclick=()=>{const k=key(c);if(done[k])delete done[k];else done[k]=today();save();vCasus()};
+ document.querySelectorAll('[data-pdf]').forEach(b=>b.onclick=()=>{if(pdfOpen!==b.dataset.pdf){const y0=scrollY;pdfOpen=b.dataset.pdf;vCasus();scrollTo(0,y0)}$('#pdf').scrollIntoView({behavior:'smooth',block:'start'})});
+ $('#ans').onclick=()=>openAns(ci);
+ setH();
+}
+function extHTML(c,ci){
+ const ex=(ci&&ci[8]||[]).filter(e=>e[2]&&e[2].length);if(!ex.length)return '';
+ return ex.map(e=>{const {href}=fileSrc(e[1],1),er=/erratum/.test(e[0]);
+  return `<p class="anm ext">Let op: bij ${e[2].length===1?'vraag':'vragen'} ${esc(e[2].join(', '))} hoort ${er?'een erratum (verbetering) bij de opgaven':'een aanvulling op het correctievoorschrift'}. <a href="${esc(href)}" target="_blank" rel="noopener">Open ${er?'erratum':'aanvulling'} ↗</a></p>`}).join('')}
+function pdfBase(){return (window.EZB_PDFBASE||{})[vak]||''}
+function fileSrc(f,pg){
+ const pf=pdfBase()+'app/pdf/'+encodeURIComponent((window.EZB_NAMEN||{})[f[0]]||f[0]);
+ const href=(location.protocol==='file:'||pdfBase())?pf+(pg?'#page='+encodeURIComponent(pg):''):'pdfjs/web/viewer.html?file='+encodeURIComponent('../../'+pf)+'#page='+encodeURIComponent(pg||1)+'&zoom=page-width';
+ return {href}}
+function pdfSrc(k,ci){
+ const pg=ci?{v:ci[0],a:ci[1],b:ci[4]}[k]:null,f=ci?{v:ci[5],a:ci[6],b:ci[7]}[k]:null;
+ if(!f)return {pg,f};
+ const {href}=fileSrc(f,pg);
+ return {pg,f,href}}
+let ansWin=null;
+function openAns(ci){
+ const {f,href}=pdfSrc('a',ci),m=$('#anm');
+ if(!f){m.textContent='Het correctievoorschrift van dit examen ontbreekt.';m.hidden=false;return}
+ if(ansWin&&!ansWin.closed){try{ansWin.close()}catch(e){}}
+ const sw=screen.availWidth||1280,sh=screen.availHeight||800,w=Math.round(Math.min(980,Math.max(520,sw*0.5))),h=Math.round(sh*0.92);
+ const x=(screen.availLeft||0)+Math.max(0,sw-w),yy=(screen.availTop||0)+Math.round(sh*0.04);
+ ansWin=window.open(href,'ezb-antwoorden',`popup=yes,width=${w},height=${h},left=${x},top=${yy}`);
+ if(ansWin){try{ansWin.focus()}catch(e){}m.hidden=true}
+ else{m.innerHTML=`Je browser heeft het pop-upvenster tegengehouden. <a href="${esc(href)}" target="_blank">Open de antwoorden in een nieuw tabblad</a> of sta pop-ups toe voor deze pagina.`;m.hidden=false}}
+function setH(){const t=$('.top'),r=document.documentElement.style;r.setProperty('--toph',(t&&getComputedStyle(t).position==='sticky'?t.offsetHeight:0)+'px');const b=$('#cbar');if(b)r.setProperty('--cbarh',b.offsetHeight+'px')}
+addEventListener('resize',setH);
+function pdfHTML(k,c,ci){
+ const [y,t]=c.ex.split('-'),name={v:'Opgavenbundel',a:'Correctievoorschrift',b:'Uitwerkbijlage'}[k];
+ const {pg,f,href}=pdfSrc(k,ci);
+ if(!f)return `<div class="empty">${k==='b'?'Deze uitwerkbijlage is niet openbaar beschikbaar.':'Dit document ontbreekt.'}</div>`;
+ const src=String(f[1]).includes('nvon')?'NVON (newsroom.nvon.nl), overgenomen van College voor Toetsen en Examens':'College voor Toetsen en Examens, examenblad.nl';
+ return `<div class="pdf"><div class="pdfbar"><b>${name} ${vak} ${lv} ${y}-${t}</b><span style="color:var(--mute)">${pg?`pagina ${esc(pg)}`:'eerste pagina'}${k==='b'&&ci[3]?` · bij vraag ${esc(ci[3])}`:''} · <a href="${esc(href)}" target="_blank" rel="noopener" style="color:var(--acc)">open groot</a></span></div>
+ <iframe class="pdfv" src="${esc(href)}" title="${name}"></iframe>
+ <div class="src">Bron: ${src}. Ongewijzigd overgenomen.</div></div>`}
+function vVg(){
+ const mine=Object.entries(done).filter(([k])=>k.startsWith(VP()+lv+'|')).map(([k,d])=>{const id=k.slice((VP()+lv).length+1);return{id,d,c:L[lv].cas.find(c=>c.id===id)}}).filter(x=>x.c).sort((a,b)=>b.d.localeCompare(a.d));
+ const tot=L[lv].cas.length||1,pct=Math.round(mine.length/tot*100);
+ const hcDone={};mine.forEach(m=>m.c.qs.forEach(q=>hcDone[q.hc]=(hcDone[q.hc]||0)+1));
+ $('#app').innerHTML=`<section class="pg"><h1>Mijn voortgang ${vak} ${lv}</h1><p style="color:var(--mute);margin:0">Alleen bewaard in deze browser op dit apparaat. Geen account nodig.</p>
+ <div class="stats"><div class="stat"><b>${mine.length}</b><span>van ${tot} casussen gemaakt</span><div class="meter"><i style="width:${pct}%"></i></div></div>
+ <div class="stat"><b>${mine.reduce((s,m)=>s+m.c.qs.length,0)}</b><span>vragen geoefend</span></div>
+ <div class="stat"><b style="font-size:20px;padding-block:7px">${mine.length?esc(nl(mine[0].d)):'nog niets'}</b><span>laatst gemaakt</span></div></div>
+ <div class="reset"><h2 style="font-size:20px">Opnieuw beginnen</h2>
+ <div class="row"><label for="rd">Wis markeringen vanaf</label><input type="date" id="rd" value="${today().slice(0,8)}01"><button class="btn" id="rb">Wissen</button></div>
+ <div class="row"><button class="btn" id="ra">Alles wissen voor ${lv}</button><span class="msg" id="rm" role="status"></span></div>
+ <span class="kz">In deze schets staan twee voorbeeldmarkeringen (havo 2024-1), zodat je het scherm werkend ziet.</span><span class="kz">Wissen vraagt eerst om een tweede klik ter bevestiging. "Vanaf datum" is handig als je bijvoorbeeld na de kerstvakantie opnieuw wilt oefenen, maar eerder werk wilt laten staan.</span></div>
+ <h2 style="font-size:22px;margin:24px 0 10px">Gemaakte casussen</h2>
+ <div class="dl">${mine.length?mine.map(m=>`<button data-id="${esc(m.id)}"><span>${esc(m.c.ctx)} <span style="color:var(--mute)">· ${esc(m.c.ex)}</span></span><small>${esc(nl(m.d))}</small></button>`).join(''):`<div class="empty">Nog niets gemaakt. Open een casus en kies Markeer als gemaakt.</div>`}</div>
+ </section>`;
+ document.querySelectorAll('.dl [data-id]').forEach(b=>b.onclick=()=>{cur={c:L[lv].cas.find(c=>c.id===b.dataset.id),hit:new Set()};pdfOpen='v';go('casus');scrollTo(0,0)});
+ const arm=(btn,label,act)=>{let armed=false;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='Zeker weten? Klik nogmaals';btn.classList.add('acc');setTimeout(()=>{if(armed){armed=false;btn.textContent=label;btn.classList.remove('acc')}},4000);return}const n=act();save();vVg();$('#rm').textContent=n+' markering'+(n===1?'':'en')+' gewist.'}};
+ arm($('#rb'),'Wissen',()=>{const from=$('#rd').value;let n=0;for(const k of Object.keys(done))if(k.startsWith(VP()+lv+'|')&&done[k]>=from){delete done[k];n++}return n});
+ offlineUI();
+ arm($('#ra'),'Alles wissen voor '+lv,()=>{let n=0;for(const k of Object.keys(done))if(k.startsWith(VP()+lv+'|')){delete done[k];n++}return n});
+}
+$('#home').onclick=()=>go('start');
+$('#nv-zoek').onclick=()=>go(lv?(vak?'zoeken':'vak'):'start');
+$('#nv-vg').onclick=()=>go(lv?(vak?'voortgang':'vak'):'start');
+['vmbo-t','havo','vwo'].forEach(k=>$('#lv-'+k).onclick=()=>{if(lv!==k)setLv(k);const h=location.hash.slice(1);go(!vak||h==='start'||h==='vak'?'vak':h==='voortgang'?'voortgang':'zoeken')});
+['biologie','scheikunde'].forEach(k=>{const b=$('#vk-'+k);if(b)b.onclick=()=>{if(!lv){go('start');return}if(vak!==k)setVak(k);const h=location.hash.slice(1);go(h==='voortgang'?'voortgang':'zoeken')}});
+
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let instEv=null;
+function instHint(){return '';
+ if(standalone||location.protocol==='file:')return '';
+ if(isIOS)return `<p class="hint">Als app gebruiken op iPhone of iPad: tik in Safari op <b>Deel</b> (vierkantje met pijl) en kies <b>Zet op beginscherm</b>.</p>`;
+ return `<p class="hint">Tip: installeer de Examenzoeker als app met de knop <b>Installeren</b> bovenin, of via het menu van je browser. Daarna werkt hij ook zonder internet.</p>`}
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
+if('caches' in window)caches.keys().then(ks=>ks.filter(k=>k.startsWith('ezb-')).forEach(k=>caches.delete(k))).catch(()=>{});
+const PDFC='ezb-pdf';
+function lvPdfs(){const m=new Set();for(const v of Object.values(D[lv].c||{}))for(const i of [5,6,7])if(v[i])m.add(new URL('app/pdf/'+encodeURIComponent((window.EZB_NAMEN||{})[v[i][0]]||v[i][0]),location.href).href);return [...m]}
+const mb=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':Math.round(b/1e6)+' MB';
+async function offlineUI(){
+ const box=$('#offl');if(!box)return;
+ const h='<h2 style="font-size:20px">Offline gebruiken</h2>';
+ if(location.protocol==='file:'||!('caches' in window)){box.innerHTML=h+'<p>Offline bewaren werkt alleen als de app via het schoolnetwerk is geopend.</p>';return}
+ const all=lvPdfs(),c=await caches.open(PDFC),have=new Set((await c.keys()).map(r=>r.url));
+ const n=all.filter(u=>have.has(u)).length;
+ let used='';try{const e=await navigator.storage.estimate();if(e&&e.usage)used=` In gebruik door de app: ${mb(e.usage)}.`}catch(e){}
+ box.innerHTML=h+`<p>De app zelf werkt ook zonder internet. Een pdf wordt op dit apparaat bewaard zodra je hem een keer opent. <b>${n} van ${all.length}</b> pdf's van ${esc(lv)} staan nu op dit apparaat.${used}</p>
+ <div class="row">${n<all.length?`<button class="btn pri" id="ofa">Alle pdf's van ${esc(lv)} bewaren</button>`:''}${have.size?`<button class="btn" id="ofw">Bewaarde pdf's wissen</button>`:''}<span class="msg" id="ofm" role="status"></span></div>`;
+ const m=$('#ofm');
+ if($('#ofa'))$('#ofa').onclick=async e=>{e.target.disabled=true;try{await navigator.storage?.persist?.()}catch(x){}
+  const todo=all.filter(u=>!have.has(u));let k=0,fail=0;
+  for(const u of todo){m.textContent=`Bezig: ${k+1} van ${todo.length}…`;try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;const b=await r.blob();await c.put(u,new Response(b,{headers:{'Content-Type':'application/pdf','Content-Length':String(b.size)}}))}catch(x){fail++}k++}
+  await offlineUI();$('#ofm').textContent=fail?`${fail} pdf's lukten niet (geen verbinding met het schoolnetwerk, of de pdf ontbreekt op de server).`:'Klaar: alle pdf\'s staan op dit apparaat.'};
+ if($('#ofw'))$('#ofw').onclick=async()=>{await caches.delete(PDFC);await offlineUI();$('#ofm').textContent='Bewaarde pdf\'s gewist. De app zelf blijft werken.'};
+}
+addEventListener('hashchange',render);
+if(window.EZB_DATA){prep();
+ if(location.hash!=='#start')history.replaceState(null,'',location.pathname+'#start');
+ render()}else{$('#app').innerHTML='<div class="empty">De examengegevens ontbreken. Controleer of de map app naast dit bestand staat.</div>'}
+}
+</script>
+</body>
+</html>
