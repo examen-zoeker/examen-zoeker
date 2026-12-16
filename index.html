@@ -268,7 +268,7 @@ const CAT=()=>(D.catl&&D.catl[lv])||D.cat;
 const key=c=>lv+'|'+c.id;
 function save(){store.set('ezb-gemaakt',done)}
 const stemW=w=>{const r=w.replace(/(en|s|e)$/,'');return r.length>=4?r:w};
-const NOPREF={vrucht:['vruchtbaar'],tandbe:['tandbed'],pigment:['pigmentos'],bronchi:['bronchiol']};
+const NOPREF={vrucht:['vruchtbaar'],tandbe:['tandbed'],pigment:['pigmentos']};
 const NOHEAD={ader:['slagader','blader'],nier:['bijnier'],darm:['slokdarm'],rijk:[''],koort:['hooikoort']};
 const tokT=s=>norm(s).split(' ').filter(Boolean).map(stemW);
 const seqIn=(a,b,head)=>{for(let i=0;i+a.length<=b.length;i++){let ok=true;for(let j=0;j<a.length;j++){const x=b[i+j],y=a[j];if(!(x===y||(head&&a.length===1&&y.length>=4&&x.endsWith(y)&&!(NOHEAD[y]||[]).some(z=>x.endsWith(z)))||(head&&a.length===1&&y.length>=6&&x.startsWith(y)&&!(NOPREF[y]||[]).some(z=>x.startsWith(z))))){ok=false;break}}if(ok)return true}return false};
