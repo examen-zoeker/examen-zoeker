@@ -228,13 +228,14 @@ body.nokz .kz{display:none}
 <header class="top">
 <button class="brand" id="home">Examenzoeker Rodenborch <span style="font:500 12px system-ui,sans-serif;color:var(--mute);margin-left:6px">versie 2.0 · By DOJO</span></button>
 <div class="seg" role="group" aria-label="Niveau"><button id="lv-vmbo-t" aria-pressed="false">vmbo-t</button><button id="lv-havo" aria-pressed="false">havo</button><button id="lv-vwo" aria-pressed="false">vwo</button></div>
-<div class="seg" role="group" aria-label="Vak"><button id="vk-biologie" aria-pressed="false">biologie</button><button id="vk-scheikunde" aria-pressed="false">scheikunde</button><button id="vk-engels" aria-pressed="false">Engels</button></div>
+<div class="seg" role="group" aria-label="Vak"><button id="vk-biologie" aria-pressed="false">biologie</button><button id="vk-scheikunde" aria-pressed="false">scheikunde</button><button id="vk-engels" aria-pressed="false">Engels</button><button id="vk-economie" aria-pressed="false">economie</button></div>
 <nav class="nav"><button id="nv-zoek">Zoeken</button><button id="nv-vg">Mijn voortgang</button></nav>
 </header>
 <main class="wrap" id="app"><p style="color:var(--mute)">Examens laden…</p></main>
 <footer class="foot">Examenvragen en correctievoorschriften: College voor Toetsen en Examens (examenblad.nl), ongewijzigd overgenomen. Je voortgang (de vinkjes) wordt alleen in deze browser op dit apparaat bewaard en nergens naartoe gestuurd. Andere browser of ander apparaat betekent andere voortgang. We tellen anoniem het aantal bezoeken (GoatCounter), zonder cookies. Examenzoeker versie 2.0 (16-12-2026). By DOJO.</footer>
 <script src="test/data-bio.js?v=489837"></script>
 <script src="app/data-en.js?v=d92092"></script>
+<script src="app/data-ec.js?v=4afdb7"></script>
 <script src="app/data-sk.js?v=2.0.a20df9"></script>
 <script src="app/namen.js"></script>
 <script src="app/beheer.js"></script>
@@ -249,8 +250,8 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[
 const stem=w=>w.replace(/('s|en|s|e)$/,'');
 const stemAll=s=>norm(s).split(' ').map(stem).join(' ');
 const F=['ex','hc','co','vt','vv','een','ts','ow','term'];
-const VAKD={biologie:window.EZB_DATA,scheikunde:window.EZB_SK,engels:window.EZB_EN},VAKN=Object.keys(VAKD).filter(k=>VAKD[k]);
-const VTXT={biologie:{term:'Biologische term',ph:'osmose, enzym, allel',uwb:'Uitwerkbijlage'},scheikunde:{term:'Scheikundig begrip',ph:'waterstofbrug, titratie, blokschema',uwb:'Uitwerkbijlage'},engels:{term:'Zoek op onderwerp',ph:'social media, sport, dieren',uwb:'Uitwerkbijlage'}};
+const VAKD={biologie:window.EZB_DATA,scheikunde:window.EZB_SK,engels:window.EZB_EN,economie:window.EZB_EC},VAKN=Object.keys(VAKD).filter(k=>VAKD[k]);
+const VTXT={biologie:{term:'Biologische term',ph:'osmose, enzym, allel',uwb:'Uitwerkbijlage'},scheikunde:{term:'Scheikundig begrip',ph:'waterstofbrug, titratie, blokschema',uwb:'Uitwerkbijlage'},engels:{term:'Zoek op onderwerp',ph:'social media, sport, dieren',uwb:'Uitwerkbijlage'},economie:{term:'Economisch begrip',ph:'elasticiteit, inflatie, wisselkoers',uwb:'Uitwerkbijlage'}};
 const VN=v=>v==='engels'?'Engels':v;
 const CW=(n)=>D&&D.talen?(n===1?'tekst':'teksten'):(n===1?'casus':'casussen');
 let vak=(v=>VAKN.includes(v)?v:null)(store.get('ezb-vak',null));
@@ -309,7 +310,7 @@ function setVak(v){vak=v;store.set('ezb-vak',v);useVak(v);F.forEach(f=>sel[f].cl
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 function head(){
  ['vmbo-t','havo','vwo'].forEach(k=>$('#lv-'+k).setAttribute('aria-pressed',lv===k));
- ['biologie','scheikunde','engels'].forEach(k=>{const b=$('#vk-'+k);if(b){b.setAttribute('aria-pressed',vak===k&&location.hash!=='#start'&&location.hash!=='#vak');b.hidden=!VAKN.includes(k)}});
+ ['biologie','scheikunde','engels','economie'].forEach(k=>{const b=$('#vk-'+k);if(b){b.setAttribute('aria-pressed',vak===k&&location.hash!=='#start'&&location.hash!=='#vak');b.hidden=!VAKN.includes(k)}});
  const h=location.hash.slice(1);
  $('#nv-zoek').toggleAttribute('aria-current',h==='zoeken'||h==='casus');if(h==='zoeken'||h==='casus')$('#nv-zoek').setAttribute('aria-current','page');
  $('#nv-vg').toggleAttribute('aria-current',h==='voortgang');if(h==='voortgang')$('#nv-vg').setAttribute('aria-current','page');
@@ -331,7 +332,7 @@ function render(){
 function vStart(){
  const card=k=>{const vs=VAKN.filter(v=>LL[v][k]);const nc=vs.reduce((t,v)=>t+LL[v][k].cas.length,0),nq=vs.reduce((t,v)=>t+LL[v][k].qs.length,0);
   return `<button class="lvc" data-lv="${k}"><h2>${k}</h2><div class="nums"><span><b>${vs.length}</b>${vs.length===1?'vak':'vakken'}</span><span><b>${nc}</b>casussen</span><span><b>${nq}</b>vragen</span></div><span style="color:var(--mute);font-size:14px">${vs.map(VN).join(' en ')}</span></button>`};
- $('#app').innerHTML=`<section class="start"><h1>Oefen met echte centrale examens</h1><p class="anm">Testversie met scheikunde en Engels (niet openbaar gelinkt). Vinkjes voor biologie zijn dezelfde als op de gewone site.</p><p class="lead">Kies je niveau en daarna je vak. Dan zoek je casussen op onderwerp, begrip of vraagsoort en open je de vragen en antwoorden van het centraal examen.</p><div class="lv">${card('vmbo-t')}${card('havo')}${card('vwo')}</div>
+ $('#app').innerHTML=`<section class="start"><h1>Oefen met echte centrale examens</h1><p class="anm">Testversie met scheikunde, Engels en economie (niet openbaar gelinkt). Vinkjes voor biologie zijn dezelfde als op de gewone site.</p><p class="lead">Kies je niveau en daarna je vak. Dan zoek je casussen op onderwerp, begrip of vraagsoort en open je de vragen en antwoorden van het centraal examen.</p><div class="lv">${card('vmbo-t')}${card('havo')}${card('vwo')}</div>
  ${instHint()}</section>`;
  document.querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{setLv(b.dataset.lv);go('vak')});
 }
@@ -502,7 +503,7 @@ $('#home').onclick=()=>go('start');
 $('#nv-zoek').onclick=()=>go(lv?(vak?'zoeken':'vak'):'start');
 $('#nv-vg').onclick=()=>go(lv?(vak?'voortgang':'vak'):'start');
 ['vmbo-t','havo','vwo'].forEach(k=>$('#lv-'+k).onclick=()=>{if(lv!==k)setLv(k);const h=location.hash.slice(1);go(!vak||h==='start'||h==='vak'?'vak':h==='voortgang'?'voortgang':'zoeken')});
-['biologie','scheikunde','engels'].forEach(k=>{const b=$('#vk-'+k);if(b)b.onclick=()=>{if(!lv){go('start');return}if(vak!==k)setVak(k);const h=location.hash.slice(1);go(h==='voortgang'?'voortgang':'zoeken')}});
+['biologie','scheikunde','engels','economie'].forEach(k=>{const b=$('#vk-'+k);if(b)b.onclick=()=>{if(!lv){go('start');return}if(vak!==k)setVak(k);const h=location.hash.slice(1);go(h==='voortgang'?'voortgang':'zoeken')}});
 
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
