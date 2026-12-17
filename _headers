@@ -1,5 +1,5 @@
 # Tijdelijke Cloudflare-adressen en de testsite niet in zoekmachines
-https://*.workers.dev/*
+https://examen-zoeker.examen-zoeker.workers.dev/*
   X-Robots-Tag: noindex
 
 /test/*

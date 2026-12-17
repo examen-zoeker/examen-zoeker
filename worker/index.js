@@ -18,6 +18,7 @@ export default {
     headers.set('etag', obj.httpEtag);
     headers.set('content-type', 'application/pdf');
     headers.set('cache-control', 'public, max-age=86400');
+    headers.set('content-length', String(obj.size));
     if (!('body' in obj)) return new Response(null, { status: 304, headers });
     return new Response(request.method === 'HEAD' ? null : obj.body, { headers });
   },
