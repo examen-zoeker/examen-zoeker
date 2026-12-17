@@ -224,13 +224,13 @@ body.nokz .kz{display:none}
 </head>
 <body>
 <header class="top">
-<button class="brand" id="home">Examenzoeker biologie Rodenborch <span style="font:500 12px system-ui,sans-serif;color:var(--mute);margin-left:6px">versie 1.10 · By DOJO</span></button>
+<button class="brand" id="home">Examenzoeker biologie Rodenborch <span style="font:500 12px system-ui,sans-serif;color:var(--mute);margin-left:6px">versie 1.11 · By DOJO</span></button>
 <div class="seg" role="group" aria-label="Niveau"><button id="lv-vmbo-t" aria-pressed="false">vmbo-t</button><button id="lv-havo" aria-pressed="false">havo</button><button id="lv-vwo" aria-pressed="false">vwo</button></div>
 <nav class="nav"><button id="nv-zoek">Zoeken</button><button id="nv-vg">Mijn voortgang</button></nav>
 </header>
 <main class="wrap" id="app"><p style="color:var(--mute)">Examens laden…</p></main>
-<footer class="foot">Examenvragen en correctievoorschriften: College voor Toetsen en Examens (examenblad.nl), ongewijzigd overgenomen. Je voortgang (de vinkjes) wordt alleen in deze browser op dit apparaat bewaard en nergens naartoe gestuurd. Andere browser of ander apparaat betekent andere voortgang. We tellen anoniem het aantal bezoeken (GoatCounter), zonder cookies. Examenzoeker versie 1.10 (17-12-2026). By DOJO.</footer>
-<script src="app/data.js?v=1.10"></script>
+<footer class="foot">Examenvragen en correctievoorschriften: College voor Toetsen en Examens (examenblad.nl), ongewijzigd overgenomen. Je voortgang (de vinkjes) wordt alleen in deze browser op dit apparaat bewaard en nergens naartoe gestuurd. Andere browser of ander apparaat betekent andere voortgang. We tellen anoniem het aantal bezoeken (GoatCounter), zonder cookies. Examenzoeker versie 1.11 (17-12-2026). By DOJO.</footer>
+<script src="app/data.js?v=1.11"></script>
 <script src="app/namen.js"></script>
 <script src="app/beheer.js"></script>
 <script>
@@ -337,8 +337,8 @@ function vZoek(){
  <section class="fs wide"><h3>Biologische term ${clr('term')}</h3><div class="term"><input id="tq" autocomplete="off" placeholder="Typ een begrip of de naam van een casus, bijv. osmose, enzym, allel" value="${esc(termQ)}" role="combobox" aria-expanded="false" aria-controls="sug"><div class="sug hidden" id="sug" role="listbox"></div></div>
  ${sel.term.size?`<div class="tags">${[...sel.term].map(t=>`<button class="tag" data-rm="term" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
  <span class="kz">Suggesties uit het tabblad Zoektermen; varianten vinden elkaar (enzymen vindt ook verteringsenzymen).</span></section>
- <section class="fs"><h3>Vraagtype ${clr('vt')}</h3><div class="pills">${pills('vt',D.vt,cVt)}</div></section>
- <section class="fs"><h3>Vraagvorm ${clr('vv')}</h3><div class="pills">${pills('vv',D.vv.filter(v=>v!=='n.b.'),cVv)}</div></section>
+ <section class="fs"><h3>Vraagtype ${clr('vt')}</h3><div class="pills">${pills('vt',D.vt.filter(v=>d.qs.some(q=>q.vt===v)),cVt)}</div></section>
+ <section class="fs"><h3>Vraagvorm ${clr('vv')}</h3><div class="pills">${pills('vv',D.vv.filter(v=>v!=='n.b.'&&d.qs.some(q=>q.vv===v)),cVv)}</div></section>
  ${leastHTML()}
  <section class="fs wide"><h3>Examen ${clr('ex')}</h3><div class="scroll"><div class="ex2" style="grid-template-columns:auto repeat(${years.length},minmax(44px,1fr))"><span></span>${years.slice().reverse().map(y=>`<span class="y">${y}</span>`).join('')}${[1,2].map(t=>`<span class="y yl">tijdvak ${t}</span>`+years.slice().reverse().map(y=>{const e=y+'-'+t;const has=d.exams.includes(e);return `<button class="chip" data-ex="${e}" aria-pressed="${sel.ex.has(e)}"${has?'':' disabled'} aria-label="${y} tijdvak ${t}">${has?(cEx[e]||0):''}</button>`}).join('')).join('')}</div></div>
  <span class="kz">Jaren naast elkaar, tijdvak 1 en 2 als rijen. Het getal is het aantal vragen dat bij je andere filters past.</span></section>
