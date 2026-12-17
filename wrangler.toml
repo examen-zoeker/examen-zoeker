@@ -1,0 +1,8 @@
+# Cloudflare Pages: site uit de hoofdmap, pdf's uit R2
+name = "examen-zoeker"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-01"
+
+[[r2_buckets]]
+binding = "PDFS"
+bucket_name = "examen-zoeker-pdf"
