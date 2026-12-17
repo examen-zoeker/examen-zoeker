@@ -228,12 +228,13 @@ body.nokz .kz{display:none}
 <header class="top">
 <button class="brand" id="home">Examenzoeker Rodenborch <span style="font:500 12px system-ui,sans-serif;color:var(--mute);margin-left:6px">versie 2.0 · By DOJO</span></button>
 <div class="seg" role="group" aria-label="Niveau"><button id="lv-vmbo-t" aria-pressed="false">vmbo-t</button><button id="lv-havo" aria-pressed="false">havo</button><button id="lv-vwo" aria-pressed="false">vwo</button></div>
-<div class="seg" role="group" aria-label="Vak"><button id="vk-biologie" aria-pressed="false">biologie</button><button id="vk-scheikunde" aria-pressed="false">scheikunde</button></div>
+<div class="seg" role="group" aria-label="Vak"><button id="vk-biologie" aria-pressed="false">biologie</button><button id="vk-scheikunde" aria-pressed="false">scheikunde</button><button id="vk-engels" aria-pressed="false">Engels</button></div>
 <nav class="nav"><button id="nv-zoek">Zoeken</button><button id="nv-vg">Mijn voortgang</button></nav>
 </header>
 <main class="wrap" id="app"><p style="color:var(--mute)">Examens laden…</p></main>
 <footer class="foot">Examenvragen en correctievoorschriften: College voor Toetsen en Examens (examenblad.nl), ongewijzigd overgenomen. Je voortgang (de vinkjes) wordt alleen in deze browser op dit apparaat bewaard en nergens naartoe gestuurd. Andere browser of ander apparaat betekent andere voortgang. We tellen anoniem het aantal bezoeken (GoatCounter), zonder cookies. Examenzoeker versie 2.0 (16-12-2026). By DOJO.</footer>
 <script src="test/data-bio.js?v=489837"></script>
+<script src="app/data-en.js?v=d92092"></script>
 <script src="app/data-sk.js?v=2.0.a20df9"></script>
 <script src="app/namen.js"></script>
 <script src="app/beheer.js"></script>
@@ -247,13 +248,15 @@ const nl=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).t
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 const stem=w=>w.replace(/('s|en|s|e)$/,'');
 const stemAll=s=>norm(s).split(' ').map(stem).join(' ');
-const F=['ex','hc','co','vt','vv','term'];
-const VAKD={biologie:window.EZB_DATA,scheikunde:window.EZB_SK},VAKN=Object.keys(VAKD).filter(k=>VAKD[k]);
-const VTXT={biologie:{term:'Biologische term',ph:'osmose, enzym, allel',uwb:'Uitwerkbijlage'},scheikunde:{term:'Scheikundig begrip',ph:'waterstofbrug, titratie, blokschema',uwb:'Uitwerkbijlage'}};
+const F=['ex','hc','co','vt','vv','een','ts','ow','term'];
+const VAKD={biologie:window.EZB_DATA,scheikunde:window.EZB_SK,engels:window.EZB_EN},VAKN=Object.keys(VAKD).filter(k=>VAKD[k]);
+const VTXT={biologie:{term:'Biologische term',ph:'osmose, enzym, allel',uwb:'Uitwerkbijlage'},scheikunde:{term:'Scheikundig begrip',ph:'waterstofbrug, titratie, blokschema',uwb:'Uitwerkbijlage'},engels:{term:'Zoek op onderwerp',ph:'social media, sport, dieren',uwb:'Uitwerkbijlage'}};
+const VN=v=>v==='engels'?'Engels':v;
+const CW=(n)=>D&&D.talen?(n===1?'tekst':'teksten'):(n===1?'casus':'casussen');
 let vak=(v=>VAKN.includes(v)?v:null)(store.get('ezb-vak',null));
 const VP=()=>vak==='biologie'?'':vak+':';
 let D=null,lv=(v=>['vmbo-t','havo','vwo'].includes(v)?v:null)(store.get('ezb-niveau',null)),done=store.get('ezb-gemaakt',{});
-let sel={ex:new Set(),hc:new Set(),co:new Set(),vt:new Set(),vv:new Set(),term:new Set()};
+let sel={ex:new Set(),hc:new Set(),co:new Set(),vt:new Set(),vv:new Set(),een:new Set(),ts:new Set(),ow:new Set(),term:new Set()};
 let cur=null,shown=30,termQ='',sugI=-1,filtOpen=false,pdfOpen=null;
 let L={};const LL={};
 const hid=(k,id)=>{let h=0x811c9dc5;const s=k+'|'+id;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
@@ -262,7 +265,7 @@ function prep(){
  for(const vk of VAKN){D=VAKD[vk];L=LL[vk]={};
  for(const k of ['vmbo-t','havo','vwo']){if(!D[k])continue;
   const VB=verborgen(vk==='biologie'?k:vk+':'+k);
-  const qs=D[k].q.filter(r=>!VB.has(hid(vk==='biologie'?k:vk+':'+k,r[0]+'|'+r[7]))).map(r=>({ex:r[0],nr:r[1],pt:r[2],hc:r[3],co:r[4],vt:r[5],vv:r[6],ctx:r[7],terms:r[8]?r[8].split(/;\s*/).filter(Boolean):[]}));
+  const qs=D[k].q.filter(r=>!VB.has(hid(vk==='biologie'?k:vk+':'+k,r[0]+'|'+r[7]))).map(r=>({ex:r[0],nr:r[1],pt:r[2],hc:r[3],co:r[4],vt:r[5],vv:r[6],ctx:r[7],terms:r[8]?r[8].split(/;\s*/).filter(Boolean):[],een:r[11]||'',ts:r[9]||'',ow:r[10]||''}));
   const hk=vk==='biologie'?k:vk+':'+k;
   qs.forEach(q=>{q.tn=q.terms.map(stemAll);q.tt=q.terms.map(tokT)});
   const cm=new Map();
@@ -306,7 +309,7 @@ function setVak(v){vak=v;store.set('ezb-vak',v);useVak(v);F.forEach(f=>sel[f].cl
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 function head(){
  ['vmbo-t','havo','vwo'].forEach(k=>$('#lv-'+k).setAttribute('aria-pressed',lv===k));
- ['biologie','scheikunde'].forEach(k=>{const b=$('#vk-'+k);if(b){b.setAttribute('aria-pressed',vak===k&&location.hash!=='#start'&&location.hash!=='#vak');b.hidden=!VAKN.includes(k)}});
+ ['biologie','scheikunde','engels'].forEach(k=>{const b=$('#vk-'+k);if(b){b.setAttribute('aria-pressed',vak===k&&location.hash!=='#start'&&location.hash!=='#vak');b.hidden=!VAKN.includes(k)}});
  const h=location.hash.slice(1);
  $('#nv-zoek').toggleAttribute('aria-current',h==='zoeken'||h==='casus');if(h==='zoeken'||h==='casus')$('#nv-zoek').setAttribute('aria-current','page');
  $('#nv-vg').toggleAttribute('aria-current',h==='voortgang');if(h==='voortgang')$('#nv-vg').setAttribute('aria-current','page');
@@ -327,14 +330,14 @@ function render(){
 }
 function vStart(){
  const card=k=>{const vs=VAKN.filter(v=>LL[v][k]);const nc=vs.reduce((t,v)=>t+LL[v][k].cas.length,0),nq=vs.reduce((t,v)=>t+LL[v][k].qs.length,0);
-  return `<button class="lvc" data-lv="${k}"><h2>${k}</h2><div class="nums"><span><b>${vs.length}</b>${vs.length===1?'vak':'vakken'}</span><span><b>${nc}</b>casussen</span><span><b>${nq}</b>vragen</span></div><span style="color:var(--mute);font-size:14px">${vs.join(' en ')}</span></button>`};
- $('#app').innerHTML=`<section class="start"><h1>Oefen met echte centrale examens</h1><p class="anm">Testversie met scheikunde (niet openbaar gelinkt). Vinkjes voor biologie zijn dezelfde als op de gewone site.</p><p class="lead">Kies je niveau en daarna je vak. Dan zoek je casussen op onderwerp, begrip of vraagsoort en open je de vragen en antwoorden van het centraal examen.</p><div class="lv">${card('vmbo-t')}${card('havo')}${card('vwo')}</div>
+  return `<button class="lvc" data-lv="${k}"><h2>${k}</h2><div class="nums"><span><b>${vs.length}</b>${vs.length===1?'vak':'vakken'}</span><span><b>${nc}</b>casussen</span><span><b>${nq}</b>vragen</span></div><span style="color:var(--mute);font-size:14px">${vs.map(VN).join(' en ')}</span></button>`};
+ $('#app').innerHTML=`<section class="start"><h1>Oefen met echte centrale examens</h1><p class="anm">Testversie met scheikunde en Engels (niet openbaar gelinkt). Vinkjes voor biologie zijn dezelfde als op de gewone site.</p><p class="lead">Kies je niveau en daarna je vak. Dan zoek je casussen op onderwerp, begrip of vraagsoort en open je de vragen en antwoorden van het centraal examen.</p><div class="lv">${card('vmbo-t')}${card('havo')}${card('vwo')}</div>
  ${instHint()}</section>`;
  document.querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{setLv(b.dataset.lv);go('vak')});
 }
 function vVak(){
  const card=v=>{const d=LL[v][lv];if(!d)return '';const per=d.exams.slice().reverse().map(e=>d.qs.filter(q=>q.ex===e).length);const mx=Math.max(...per);
-  return `<button class="lvc" data-vak="${v}"><h2>${v}</h2><div class="nums"><span><b>${d.exams.length}</b>examens</span><span><b>${d.cas.length}</b>casussen</span><span><b>${d.qs.length}</b>vragen</span></div><div class="drawer" aria-hidden="true">${per.map(n=>`<i style="height:${Math.round(n/mx*100)}%"></i>`).join('')}</div><span style="color:var(--mute);font-size:14px">CE ${esc(d.exams.at(-1).slice(0,4))} t/m ${esc(d.exams[0].slice(0,4))}, tijdvak 1 en 2</span></button>`};
+  return `<button class="lvc" data-vak="${v}"><h2>${VN(v)}</h2><div class="nums"><span><b>${d.exams.length}</b>examens</span><span><b>${d.cas.length}</b>${VAKD[v].talen?'teksten':'casussen'}</span><span><b>${d.qs.length}</b>vragen</span></div><div class="drawer" aria-hidden="true">${per.map(n=>`<i style="height:${Math.round(n/mx*100)}%"></i>`).join('')}</div><span style="color:var(--mute);font-size:14px">CE ${esc(d.exams.at(-1).slice(0,4))} t/m ${esc(d.exams[0].slice(0,4))}, tijdvak 1 en 2</span></button>`};
  $('#app').innerHTML=`<section class="start"><h1>Kies je vak</h1><p class="lead">Niveau ${esc(lv)}. Wisselen van niveau of vak kan ook bovenin.</p><div class="lv">${VAKN.map(card).join('')}</div></section>`;
  document.querySelectorAll('[data-vak]').forEach(b=>b.onclick=()=>{setVak(b.dataset.vak);go('zoeken')});
 }
@@ -342,7 +345,7 @@ function pills(f,vals,cnt){return vals.map(v=>`<button class="pill${cnt[v]?'':' 
 function optList(f,vals,cnt){return vals.map(v=>`<label class="opt${cnt[v]?'':' zero'}"><input type="checkbox" data-f="${f}" value="${esc(v)}"${sel[f].has(v)?' checked':''}><span>${esc(v)}</span><small>${cnt[v]||0}</small></label>`).join('')}
 function vZoek(){
  const d=L[lv],R=results(),nq=R.reduce((s,r)=>s+r.hit.length,0);
- const cHc=facet('hc'),cCo=facet('co'),cVt=facet('vt'),cVv=facet('vv'),cEx=facet('ex');
+ const cHc=facet('hc'),cCo=facet('co'),cVt=facet('vt'),cVv=facet('vv'),cEx=facet('ex'),cEen=facet('een'),cTs=facet('ts'),cOw=facet('ow');
  const hcs=[...new Set(CAT().map(c=>c[0]))];
  const years=[...new Set(d.exams.map(e=>e.slice(0,4)))];
  const coGroups=sel.hc.size?hcs.filter(h=>sel.hc.has(h)).map(h=>`<div class="cg"><span class="grp">${esc(h)}</span><div class="pills">`+pills('co',CAT().filter(c=>c[0]===h).map(c=>c[1]),cCo)+'</div></div>').join(''):'';
@@ -350,25 +353,27 @@ function vZoek(){
  const clr=f=>sel[f].size?`<button data-clr="${f}">Wis</button>`:'';
  const act=F.flatMap(f=>[...sel[f]].map(v=>`<button class="tag" data-rm="${f}" data-v="${esc(v)}" aria-label="Verwijder ${esc(v)}">${esc(v)}</button>`)).join('');
  $('#app').innerHTML=`<div class="grid"><section class="filters">
- <div class="fhead"><h1>Stel je oefenset samen</h1><p>${nf?`${nf} ${nf===1?'filter':'filters'} actief · <button class="tag" data-clr="all" style="background:none;padding:2px 4px">alles wissen</button>`:`${vak} ${lv} · ${d.exams.length} examens, ${d.qs.length} vragen`}</p></div>
+ <div class="fhead"><h1>Stel je oefenset samen</h1><p>${nf?`${nf} ${nf===1?'filter':'filters'} actief · <button class="tag" data-clr="all" style="background:none;padding:2px 4px">alles wissen</button>`:`${VN(vak)} ${lv} · ${d.exams.length} examens, ${d.qs.length} vragen`}</p></div>
  <span class="kz">De filters hebben de hoofdrol; rechts zie je alleen in een smal vak welke casussen overblijven. Binnen één filter is het "of" (2023-1 of 2024-1), tussen filters "en".</span>
  <div class="fgrid">
- <section class="fs wide"><h3>Onderwerp ${sel.hc.size||sel.co.size?`<button data-clr="hc">Wis</button>`:''}</h3><div class="pills">${pills('hc',hcs,cHc)}</div>
- ${sel.hc.size?`<div class="sub"><div class="subh">Verfijn op concept ${clr('co')}</div>${coGroups}</div>`:`<p class="hint">Kies een hoofdcategorie om op concept te verfijnen.</p>`}
+ <section class="fs wide"><h3>${D.talen?'Leesvaardigheid':'Onderwerp'} ${sel.hc.size||sel.co.size?`<button data-clr="hc">Wis</button>`:''}</h3><div class="pills">${pills('hc',hcs,cHc)}</div>
+ ${sel.hc.size?`<div class="sub"><div class="subh">Verfijn op concept ${clr('co')}</div>${coGroups}</div>`:`<p class="hint">${D.talen?'Kies een leesvaardigheid om verder te verfijnen.':'Kies een hoofdcategorie om op concept te verfijnen.'}</p>`}
  <span class="kz">Hoofdcategorie en concept zitten in één vak: concepten verschijnen pas als je een hoofdcategorie kiest. Dat scheelt een lange lijst.</span></section>
- <section class="fs wide"><h3>${VTXT[vak].term} ${clr('term')}</h3><div class="term"><input id="tq" autocomplete="off" placeholder="Typ een begrip of de naam van een casus, bijv. ${VTXT[vak].ph}" value="${esc(termQ)}" role="combobox" aria-expanded="false" aria-controls="sug"><div class="sug hidden" id="sug" role="listbox"></div></div>
+ ${D.talen?`<section class="fs wide"><h3>Onderwerp ${sel.ow.size?`<button data-clr="ow">Wis</button>`:''}</h3><div class="pills">${pills('ow',D.ow.filter(v=>d.qs.some(q=>q.ow===v)),cOw)}</div></section>
+ <section class="fs wide"><h3>Tekstsoort ${clr('ts')}</h3><div class="pills">${pills('ts',D.ts.filter(v=>d.qs.some(q=>q.ts===v)),cTs)}</div></section>`:''}
+ <section class="fs wide"><h3>${VTXT[vak].term} ${clr('term')}</h3><div class="term"><input id="tq" autocomplete="off" placeholder="${D.talen?'Typ een trefwoord (Nederlands of Engels) of een titel, bijv. ':'Typ een begrip of de naam van een casus, bijv. '}${VTXT[vak].ph}" value="${esc(termQ)}" role="combobox" aria-expanded="false" aria-controls="sug"><div class="sug hidden" id="sug" role="listbox"></div></div>
  ${sel.term.size?`<div class="tags">${[...sel.term].map(t=>`<button class="tag" data-rm="term" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}
  <span class="kz">Suggesties uit het tabblad Zoektermen; varianten vinden elkaar (enzymen vindt ook verteringsenzymen).</span></section>
- <section class="fs"><h3>Vraagtype ${clr('vt')}</h3><div class="pills">${pills('vt',D.vt.filter(v=>d.qs.some(q=>q.vt===v)),cVt)}</div></section>
- <section class="fs"><h3>Vraagvorm ${clr('vv')}</h3><div class="pills">${pills('vv',D.vv.filter(v=>v!=='n.b.'&&d.qs.some(q=>q.vv===v)),cVv)}</div></section>
+ ${D.vt.length?`<section class="fs"><h3>Vraagtype ${clr('vt')}</h3><div class="pills">${pills('vt',D.vt.filter(v=>d.qs.some(q=>q.vt===v)),cVt)}</div></section>`:''}
+ <section class="fs${D.vt.length?'':' wide'}"><h3>Vraagvorm ${sel.vv.size||sel.een.size?`<button data-clr="vv">Wis</button>`:''}</h3><div class="pills">${pills('vv',D.vv.filter(v=>v!=='n.b.'&&d.qs.some(q=>q.vv===v)),cVv)}${D.talen?pills('een',D.vv.filter(v=>d.qs.some(q=>q.een===v)),cEen):''}</div></section>
  ${leastHTML()}
  <section class="fs wide"><h3>Examen ${clr('ex')}</h3><div class="scroll"><div class="ex2" style="grid-template-columns:auto repeat(${years.length},minmax(44px,1fr))"><span></span>${years.slice().reverse().map(y=>`<span class="y">${y}</span>`).join('')}${[1,2].map(t=>`<span class="y yl">tijdvak ${t}</span>`+years.slice().reverse().map(y=>{const e=y+'-'+t;const has=d.exams.includes(e);return `<button class="chip" data-ex="${e}" aria-pressed="${sel.ex.has(e)}"${has?'':' disabled'} aria-label="${y} tijdvak ${t}">${has?(cEx[e]||0):''}</button>`}).join('')).join('')}</div></div>
  <span class="kz">Jaren naast elkaar, tijdvak 1 en 2 als rijen. Het getal is het aantal vragen dat bij je andere filters past.</span></section>
  </div>
- ${any()?`<button class="btn pri fdone" id="fdone">Bekijk ${R.length} ${R.length===1?'casus':'casussen'}</button>`:``}
+ ${any()?`<button class="btn pri fdone" id="fdone">Bekijk ${R.length} ${CW(R.length)}</button>`:``}
  </section>
- <aside class="side" id="res"><div class="rhead"><h2>Overgebleven casussen</h2><b class="rn">${any()?R.length:'–'}</b></div>
- ${any()?(R.length?`<p class="rsub">${nq} passende vragen · meeste eerst</p><div class="rl">${R.slice(0,shown).map(rowHTML).join('')}</div>${R.length>shown?`<button class="btn more" id="more">Toon meer (${R.length-shown})</button>`:''}`:`<p class="rsub">Geen casus past. Haal een filter weg.</p>`):`<p class="rsub">Kies filters. Hier verschijnen de casussen die overblijven, met het aantal passende vragen.</p><p class="rsub">Nu beschikbaar: ${d.cas.length} casussen.</p>`}
+ <aside class="side" id="res"><div class="rhead"><h2>Overgebleven ${CW(2)}</h2><b class="rn">${any()?R.length:'–'}</b></div>
+ ${any()?(R.length?`<p class="rsub">${nq} passende vragen · meeste eerst</p><div class="rl">${R.slice(0,shown).map(rowHTML).join('')}</div>${R.length>shown?`<button class="btn more" id="more">Toon meer (${R.length-shown})</button>`:''}`:`<p class="rsub">Geen ${CW(1)} past. Haal een filter weg.</p>`):`<p class="rsub">Kies filters. Hier verschijnen de ${CW(2)} die overblijven, met het aantal passende vragen.</p><p class="rsub">Nu beschikbaar: ${d.cas.length} ${CW(2)}.</p>`}
  <span class="kz">Dit vak blijft bewust klein en sober: alleen naam, examen en aantal passende vragen. Zonder filters toont het nog geen lijst.</span>
  </aside></div>`;
  bindZoek(R);
@@ -383,7 +388,7 @@ function least(){
   .sort((a,b)=>a.p-b.p||b.n-a.n||a.co.localeCompare(b.co)).slice(0,5)}
 function leastHTML(){
  const r=least();
- return `<section class="fs wide" id="least"><h3>Minst geoefend</h3>${r?`<div class="pills">${r.map(x=>`<button class="pill" data-least="${esc(x.co)}" data-hc="${esc(x.hc)}" aria-pressed="${sel.co.has(x.co)}" title="${esc(x.hc)}: ${x.k} van ${x.n} vragen geoefend">${esc(x.co)} <small>${Math.round(x.p*100)}% geoefend</small></button>`).join('')}</div><p class="hint">Op basis van de casussen die je als gemaakt hebt gemarkeerd. Klik om casussen over dat onderwerp te zoeken.</p>`:`<p class="hint">Nog niets gemaakt in ${esc(vak)} ${esc(lv)}. Markeer casussen als gemaakt, dan zie je hier de 5 onderwerpen die je het minst hebt geoefend.</p>`}</section>`}
+ return `<section class="fs wide" id="least"><h3>Minst geoefend</h3>${r?`<div class="pills">${r.map(x=>`<button class="pill" data-least="${esc(x.co)}" data-hc="${esc(x.hc)}" aria-pressed="${sel.co.has(x.co)}" title="${esc(x.hc)}: ${x.k} van ${x.n} vragen geoefend">${esc(x.co)} <small>${Math.round(x.p*100)}% geoefend</small></button>`).join('')}</div><p class="hint">Op basis van de casussen die je als gemaakt hebt gemarkeerd. Klik om casussen over dat onderwerp te zoeken.</p>`:`<p class="hint">Nog niets gemaakt in ${esc(VN(vak))} ${esc(lv)}. Markeer ${CW(2)} als gemaakt, dan zie je hier de 5 onderwerpen die je het minst hebt geoefend.</p>`}</section>`}
 function rowHTML(r){const c=r.c,dn=done[key(c)];return `<button class="rr" data-id="${esc(c.id)}"><span class="rt">${dn?'<span style="color:var(--ok)">✓ </span>':''}${esc(c.ctx)}</span><span class="rm">${r.hit.length} van ${c.qs.length} vragen · ${esc(c.ex)}</span></button>`}
 function cardHTML(r){
  const c=r.c,hs=new Set(r.hit),dn=done[key(c)],pts=c.qs.reduce((s,q)=>s+q.pt,0);
@@ -397,9 +402,9 @@ function bindZoek(R){
  app.querySelectorAll('input[data-f]').forEach(i=>i.onchange=()=>{const s=sel[i.dataset.f];i.checked?s.add(i.value):s.delete(i.value);if(i.dataset.f==='hc'&&!i.checked){const keep=new Set(CAT().filter(c=>sel.hc.size===0||sel.hc.has(c[0])).map(c=>c[1]));[...sel.co].forEach(c=>keep.has(c)||sel.co.delete(c))}shown=30;keepScroll(vZoek)});
  app.querySelectorAll('[data-least]').forEach(b=>b.onclick=()=>{const co=b.dataset.least,hc=b.dataset.hc;if(sel.co.has(co))sel.co.delete(co);else{sel.hc.add(hc);sel.co.add(co)}shown=30;keepScroll(vZoek)});
  app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=b.dataset.ex;sel.ex.has(e)?sel.ex.delete(e):sel.ex.add(e);shown=30;keepScroll(vZoek)});
- app.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{const f=b.dataset.clr;(f==='all'?F:f==='hc'?['hc','co']:[f]).forEach(x=>sel[x].clear());keepScroll(vZoek)});
+ app.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{const f=b.dataset.clr;(f==='all'?F:f==='hc'?['hc','co']:f==='vv'?['vv','een']:[f]).forEach(x=>sel[x].clear());keepScroll(vZoek)});
  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sel[b.dataset.rm].delete(b.dataset.v);keepScroll(vZoek)});
- app.querySelectorAll('.cas,.rr').forEach(b=>b.onclick=()=>{const r=R.find(x=>x.c.id===b.dataset.id);cur={c:r.c,hit:any()?new Set(r.hit):new Set()};pdfOpen='v';go('casus');scrollTo(0,0)});
+ app.querySelectorAll('.cas,.rr').forEach(b=>b.onclick=()=>{const r=R.find(x=>x.c.id===b.dataset.id);cur={c:r.c,hit:any()?new Set(r.hit):new Set()};pdfOpen=D.talen?'i':'v';go('casus');scrollTo(0,0)});
  const fd=$('#fdone');if(fd)fd.onclick=()=>$('#res').scrollIntoView({behavior:'smooth'});const m=$('#more');if(m)m.onclick=()=>{shown+=30;keepScroll(vZoek)};
 
  const tq=$('#tq'),sg=$('#sug');
@@ -407,7 +412,7 @@ function bindZoek(R){
   if(!n){sg.classList.add('hidden');tq.setAttribute('aria-expanded','false');return}
   const m=L[lv].terms.filter(t=>t.n.includes(n)&&!sel.term.has(t.t)).sort((a,b)=>(b.n.startsWith(n))-(a.n.startsWith(n))||b.c-a.c).slice(0,10)
    .concat(n.length>=3?L[lv].casT.filter(t=>t.n.includes(n)&&!sel.term.has(t.t)).sort((a,b)=>(b.n.startsWith(n))-(a.n.startsWith(n))||b.ex.localeCompare(a.ex)).slice(0,4):[]);
-  sg.innerHTML=m.length?m.map((t,i)=>`<button role="option" data-t="${esc(t.t)}"><span>${t.naam?'Casus: '+esc(t.naam):esc(t.t)}</span><small>${t.naam?esc(t.ex):t.c+' vr'}</small></button>`).join(''):`<div style="padding:10px;color:var(--mute);font-size:14px">Geen term of casus gevonden.</div>`;
+  sg.innerHTML=m.length?m.map((t,i)=>`<button role="option" data-t="${esc(t.t)}"><span>${t.naam?(D.talen?esc(t.naam):'Casus: '+esc(t.naam)):esc(t.t)}</span><small>${t.naam?esc(t.ex):t.c+' vr'}</small></button>`).join(''):`<div style="padding:10px;color:var(--mute);font-size:14px">Geen term of casus gevonden.</div>`;
   sg.classList.remove('hidden');tq.setAttribute('aria-expanded','true');
   sg.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();pick(b.dataset.t)})};
  const pick=t=>{sel.term.add(t);termQ='';shown=30;keepScroll(vZoek);setTimeout(()=>$('#tq')?.focus(),0)};
@@ -428,7 +433,7 @@ function vCasus(){
  <div>${dn?`<button class="btn" id="mk" style="color:var(--ok)">✓ Gemaakt op ${esc(nl(dn))} · ongedaan maken</button>`:`<button class="btn acc" id="mk">Markeer als gemaakt</button>`}</div></div>
  <div class="rel">${cur.hit.size?`<p><b>${cur.hit.size} van ${c.qs.length} vragen</b> passen bij je filters (${Math.round(cur.hit.size/c.qs.length*100)}%)</p>`:`<p><b>${c.qs.length} vragen</b> in deze casus</p>`}<div class="qbar" aria-hidden="true">${c.qs.map(q=>`<span class="${cur.hit.has(q)?'hit':''}">${q.nr}</span>`).join('')}</div></div>
  <span class="kz">Alleen naam, jaar, tijdvak en relevantie: geen categorie, termen of punten per vraag, zodat het scherm niets over de antwoorden verklapt.</span>
- <div class="cbar" id="cbar"><span class="cbt">${esc(c.ctx)}<small>${lv} ${y}-${t}</small></span><div class="acts"><button class="btn tab" data-pdf="v" aria-pressed="${pdfOpen==='v'}">Vragen</button><button class="btn acc" id="ans" title="Opent het correctievoorschrift in een apart venster, bij deze casus">Antwoorden ↗</button>${ci&&ci[2]?`<button class="btn tab" data-pdf="b" aria-pressed="${pdfOpen==='b'}">${VTXT[vak].uwb}</button>`:''}${ci&&ci[9]?`<button class="btn tab" data-pdf="i" aria-pressed="${pdfOpen==='i'}" title="Informatie in de bijlage bij vraag ${esc(ci[10]||'')}">Bijlage</button>`:''}</div></div>
+ <div class="cbar" id="cbar"><span class="cbt">${esc(c.ctx)}<small>${lv} ${y}-${t}</small></span><div class="acts">${ci&&ci[9]&&D.talen?`<button class="btn tab" data-pdf="i" aria-pressed="${pdfOpen==='i'}" title="De tekst in het tekstboekje">Tekst</button>`:''}<button class="btn tab" data-pdf="v" aria-pressed="${pdfOpen==='v'}">Vragen</button><button class="btn acc" id="ans" title="Opent het correctievoorschrift in een apart venster, bij deze casus">Antwoorden ↗</button>${ci&&ci[2]?`<button class="btn tab" data-pdf="b" aria-pressed="${pdfOpen==='b'}">${VTXT[vak].uwb}</button>`:''}${ci&&ci[9]&&!D.talen?`<button class="btn tab" data-pdf="i" aria-pressed="${pdfOpen==='i'}" title="Informatie in de bijlage bij vraag ${esc(ci[10]||'')}">Bijlage</button>`:''}</div></div>
  <p class="anm" id="anm" hidden></p>${extHTML(c,ci)}
  <span class="kz">De knop Uitwerkbijlage staat er alleen als de casus een uitwerkbijlage heeft. De knop Bijlage (informatieboekje) alleen bij vmbo 2016-2018, laatste opgave.</span>
  <div id="pdf">${pdfOpen?pdfHTML(pdfOpen,c,ci):''}</div>`;
@@ -465,29 +470,29 @@ function openAns(ci){
 function setH(){const t=$('.top'),r=document.documentElement.style;r.setProperty('--toph',(t&&getComputedStyle(t).position==='sticky'?t.offsetHeight:0)+'px');const b=$('#cbar');if(b)r.setProperty('--cbarh',b.offsetHeight+'px')}
 addEventListener('resize',setH);
 function pdfHTML(k,c,ci){
- const [y,t]=c.ex.split('-'),name={v:'Opgavenbundel',a:'Correctievoorschrift',b:'Uitwerkbijlage',i:'Bijlage (informatie)'}[k];
+ const [y,t]=c.ex.split('-'),name={v:'Opgavenbundel',a:'Correctievoorschrift',b:'Uitwerkbijlage',i:D.talen?'Tekstboekje':'Bijlage (informatie)'}[k];
  const {pg,f,href}=pdfSrc(k,ci);
  if(!f)return `<div class="empty">${k==='b'?'Deze uitwerkbijlage is niet openbaar beschikbaar.':'Dit document ontbreekt.'}</div>`;
  const src=String(f[1]).includes('nvon')?'NVON (newsroom.nvon.nl), overgenomen van College voor Toetsen en Examens':'College voor Toetsen en Examens, examenblad.nl';
- return `<div class="pdf"><div class="pdfbar"><b>${name} ${vak} ${lv} ${y}-${t}</b><span style="color:var(--mute)">${pg?`pagina ${esc(pg)}`:'eerste pagina'}${k==='b'&&ci[3]?` · bij vraag ${esc(ci[3])}`:''}${k==='i'&&ci[10]?` · bij vraag ${esc(ci[10])}`:''} · <a href="${esc(href)}" target="_blank" rel="noopener" style="color:var(--acc)">open groot</a></span></div>
+ return `<div class="pdf"><div class="pdfbar"><b>${name} ${VN(vak)} ${lv} ${y}-${t}</b><span style="color:var(--mute)">${pg?`pagina ${esc(pg)}`:'eerste pagina'}${k==='b'&&ci[3]?` · bij vraag ${esc(ci[3])}`:''}${k==='i'&&ci[10]?` · bij vraag ${esc(ci[10])}`:''} · <a href="${esc(href)}" target="_blank" rel="noopener" style="color:var(--acc)">open groot</a></span></div>
  <iframe class="pdfv" src="${esc(href)}" title="${name}"></iframe>
  <div class="src">Bron: ${src}. Ongewijzigd overgenomen.</div></div>`}
 function vVg(){
  const mine=Object.entries(done).filter(([k])=>k.startsWith(VP()+lv+'|')).map(([k,d])=>{const id=k.slice((VP()+lv).length+1);return{id,d,c:L[lv].cas.find(c=>c.id===id)}}).filter(x=>x.c).sort((a,b)=>b.d.localeCompare(a.d));
  const tot=L[lv].cas.length||1,pct=Math.round(mine.length/tot*100);
  const hcDone={};mine.forEach(m=>m.c.qs.forEach(q=>hcDone[q.hc]=(hcDone[q.hc]||0)+1));
- $('#app').innerHTML=`<section class="pg"><h1>Mijn voortgang ${vak} ${lv}</h1><p style="color:var(--mute);margin:0">Alleen bewaard in deze browser op dit apparaat. Geen account nodig.</p>
- <div class="stats"><div class="stat"><b>${mine.length}</b><span>van ${tot} casussen gemaakt</span><div class="meter"><i style="width:${pct}%"></i></div></div>
+ $('#app').innerHTML=`<section class="pg"><h1>Mijn voortgang ${VN(vak)} ${lv}</h1><p style="color:var(--mute);margin:0">Alleen bewaard in deze browser op dit apparaat. Geen account nodig.</p>
+ <div class="stats"><div class="stat"><b>${mine.length}</b><span>van ${tot} ${CW(2)} gemaakt</span><div class="meter"><i style="width:${pct}%"></i></div></div>
  <div class="stat"><b>${mine.reduce((s,m)=>s+m.c.qs.length,0)}</b><span>vragen geoefend</span></div>
  <div class="stat"><b style="font-size:20px;padding-block:7px">${mine.length?esc(nl(mine[0].d)):'nog niets'}</b><span>laatst gemaakt</span></div></div>
  <div class="reset"><h2 style="font-size:20px">Opnieuw beginnen</h2>
  <div class="row"><label for="rd">Wis markeringen vanaf</label><input type="date" id="rd" value="${today().slice(0,8)}01"><button class="btn" id="rb">Wissen</button></div>
  <div class="row"><button class="btn" id="ra">Alles wissen voor ${lv}</button><span class="msg" id="rm" role="status"></span></div>
  <span class="kz">In deze schets staan twee voorbeeldmarkeringen (havo 2024-1), zodat je het scherm werkend ziet.</span><span class="kz">Wissen vraagt eerst om een tweede klik ter bevestiging. "Vanaf datum" is handig als je bijvoorbeeld na de kerstvakantie opnieuw wilt oefenen, maar eerder werk wilt laten staan.</span></div>
- <h2 style="font-size:22px;margin:24px 0 10px">Gemaakte casussen</h2>
+ <h2 style="font-size:22px;margin:24px 0 10px">Gemaakte ${CW(2)}</h2>
  <div class="dl">${mine.length?mine.map(m=>`<button data-id="${esc(m.id)}"><span>${esc(m.c.ctx)} <span style="color:var(--mute)">· ${esc(m.c.ex)}</span></span><small>${esc(nl(m.d))}</small></button>`).join(''):`<div class="empty">Nog niets gemaakt. Open een casus en kies Markeer als gemaakt.</div>`}</div>
  </section>`;
- document.querySelectorAll('.dl [data-id]').forEach(b=>b.onclick=()=>{cur={c:L[lv].cas.find(c=>c.id===b.dataset.id),hit:new Set()};pdfOpen='v';go('casus');scrollTo(0,0)});
+ document.querySelectorAll('.dl [data-id]').forEach(b=>b.onclick=()=>{cur={c:L[lv].cas.find(c=>c.id===b.dataset.id),hit:new Set()};pdfOpen=D.talen?'i':'v';go('casus');scrollTo(0,0)});
  const arm=(btn,label,act)=>{let armed=false;btn.onclick=()=>{if(!armed){armed=true;btn.textContent='Zeker weten? Klik nogmaals';btn.classList.add('acc');setTimeout(()=>{if(armed){armed=false;btn.textContent=label;btn.classList.remove('acc')}},4000);return}const n=act();save();vVg();$('#rm').textContent=n+' markering'+(n===1?'':'en')+' gewist.'}};
  arm($('#rb'),'Wissen',()=>{const from=$('#rd').value;let n=0;for(const k of Object.keys(done))if(k.startsWith(VP()+lv+'|')&&done[k]>=from){delete done[k];n++}return n});
  offlineUI();
@@ -497,7 +502,7 @@ $('#home').onclick=()=>go('start');
 $('#nv-zoek').onclick=()=>go(lv?(vak?'zoeken':'vak'):'start');
 $('#nv-vg').onclick=()=>go(lv?(vak?'voortgang':'vak'):'start');
 ['vmbo-t','havo','vwo'].forEach(k=>$('#lv-'+k).onclick=()=>{if(lv!==k)setLv(k);const h=location.hash.slice(1);go(!vak||h==='start'||h==='vak'?'vak':h==='voortgang'?'voortgang':'zoeken')});
-['biologie','scheikunde'].forEach(k=>{const b=$('#vk-'+k);if(b)b.onclick=()=>{if(!lv){go('start');return}if(vak!==k)setVak(k);const h=location.hash.slice(1);go(h==='voortgang'?'voortgang':'zoeken')}});
+['biologie','scheikunde','engels'].forEach(k=>{const b=$('#vk-'+k);if(b)b.onclick=()=>{if(!lv){go('start');return}if(vak!==k)setVak(k);const h=location.hash.slice(1);go(h==='voortgang'?'voortgang':'zoeken')}});
 
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
