@@ -233,7 +233,7 @@ body.nokz .kz{display:none}
 </header>
 <main class="wrap" id="app"><p style="color:var(--mute)">Examens laden…</p></main>
 <footer class="foot">Examenvragen en correctievoorschriften: College voor Toetsen en Examens (examenblad.nl), ongewijzigd overgenomen. Je voortgang (de vinkjes) wordt alleen in deze browser op dit apparaat bewaard en nergens naartoe gestuurd. Andere browser of ander apparaat betekent andere voortgang. We tellen anoniem het aantal bezoeken (GoatCounter), zonder cookies. Examenzoeker versie 2.0 (16-12-2026). By DOJO.</footer>
-<script src="test/data-bio.js?v=12a32f"></script>
+<script src="test/data-bio.js?v=489837"></script>
 <script src="app/data-sk.js?v=2.0.a20df9"></script>
 <script src="app/namen.js"></script>
 <script src="app/beheer.js"></script>
@@ -249,7 +249,7 @@ const stem=w=>w.replace(/('s|en|s|e)$/,'');
 const stemAll=s=>norm(s).split(' ').map(stem).join(' ');
 const F=['ex','hc','co','vt','vv','term'];
 const VAKD={biologie:window.EZB_DATA,scheikunde:window.EZB_SK},VAKN=Object.keys(VAKD).filter(k=>VAKD[k]);
-const VTXT={biologie:{term:'Biologische term',ph:'osmose, enzym, allel',uwb:'Bijlage'},scheikunde:{term:'Scheikundig begrip',ph:'waterstofbrug, titratie, blokschema',uwb:'Uitwerkbijlage'}};
+const VTXT={biologie:{term:'Biologische term',ph:'osmose, enzym, allel',uwb:'Uitwerkbijlage'},scheikunde:{term:'Scheikundig begrip',ph:'waterstofbrug, titratie, blokschema',uwb:'Uitwerkbijlage'}};
 let vak=(v=>VAKN.includes(v)?v:null)(store.get('ezb-vak',null));
 const VP=()=>vak==='biologie'?'':vak+':';
 let D=null,lv=(v=>['vmbo-t','havo','vwo'].includes(v)?v:null)(store.get('ezb-niveau',null)),done=store.get('ezb-gemaakt',{});
@@ -428,9 +428,9 @@ function vCasus(){
  <div>${dn?`<button class="btn" id="mk" style="color:var(--ok)">✓ Gemaakt op ${esc(nl(dn))} · ongedaan maken</button>`:`<button class="btn acc" id="mk">Markeer als gemaakt</button>`}</div></div>
  <div class="rel">${cur.hit.size?`<p><b>${cur.hit.size} van ${c.qs.length} vragen</b> passen bij je filters (${Math.round(cur.hit.size/c.qs.length*100)}%)</p>`:`<p><b>${c.qs.length} vragen</b> in deze casus</p>`}<div class="qbar" aria-hidden="true">${c.qs.map(q=>`<span class="${cur.hit.has(q)?'hit':''}">${q.nr}</span>`).join('')}</div></div>
  <span class="kz">Alleen naam, jaar, tijdvak en relevantie: geen categorie, termen of punten per vraag, zodat het scherm niets over de antwoorden verklapt.</span>
- <div class="cbar" id="cbar"><span class="cbt">${esc(c.ctx)}<small>${lv} ${y}-${t}</small></span><div class="acts"><button class="btn tab" data-pdf="v" aria-pressed="${pdfOpen==='v'}">Vragen</button><button class="btn acc" id="ans" title="Opent het correctievoorschrift in een apart venster, bij deze casus">Antwoorden ↗</button>${ci&&ci[2]?`<button class="btn tab" data-pdf="b" aria-pressed="${pdfOpen==='b'}">${VTXT[vak].uwb}</button>`:''}</div></div>
+ <div class="cbar" id="cbar"><span class="cbt">${esc(c.ctx)}<small>${lv} ${y}-${t}</small></span><div class="acts"><button class="btn tab" data-pdf="v" aria-pressed="${pdfOpen==='v'}">Vragen</button><button class="btn acc" id="ans" title="Opent het correctievoorschrift in een apart venster, bij deze casus">Antwoorden ↗</button>${ci&&ci[2]?`<button class="btn tab" data-pdf="b" aria-pressed="${pdfOpen==='b'}">${VTXT[vak].uwb}</button>`:''}${ci&&ci[9]?`<button class="btn tab" data-pdf="i" aria-pressed="${pdfOpen==='i'}" title="Informatie in de bijlage bij vraag ${esc(ci[10]||'')}">Bijlage</button>`:''}</div></div>
  <p class="anm" id="anm" hidden></p>${extHTML(c,ci)}
- <span class="kz">De knop Bijlage staat er alleen als de casus een uitwerkbijlage heeft (havo 12 casussen, vwo 4).</span>
+ <span class="kz">De knop Uitwerkbijlage staat er alleen als de casus een uitwerkbijlage heeft. De knop Bijlage (informatieboekje) alleen bij vmbo 2016-2018, laatste opgave.</span>
  <div id="pdf">${pdfOpen?pdfHTML(pdfOpen,c,ci):''}</div>`;
  $('#back').onclick=()=>go('zoeken');
  $('#mk').onclick=()=>{const k=key(c);if(done[k])delete done[k];else done[k]=today();save();vCasus()};
@@ -448,7 +448,7 @@ function fileSrc(f,pg){
  const href=(location.protocol==='file:'||pdfBase())?pf+(pg?'#page='+encodeURIComponent(pg):''):'pdfjs/web/viewer.html?file='+encodeURIComponent('../../'+pf)+'#page='+encodeURIComponent(pg||1)+'&zoom=page-width';
  return {href}}
 function pdfSrc(k,ci){
- const pg=ci?{v:ci[0],a:ci[1],b:ci[4]}[k]:null,f=ci?{v:ci[5],a:ci[6],b:ci[7]}[k]:null;
+ const pg=ci?{v:ci[0],a:ci[1],b:ci[4],i:ci[11]||1}[k]:null,f=ci?{v:ci[5],a:ci[6],b:ci[7],i:ci[9]}[k]:null;
  if(!f)return {pg,f};
  const {href}=fileSrc(f,pg);
  return {pg,f,href}}
@@ -465,11 +465,11 @@ function openAns(ci){
 function setH(){const t=$('.top'),r=document.documentElement.style;r.setProperty('--toph',(t&&getComputedStyle(t).position==='sticky'?t.offsetHeight:0)+'px');const b=$('#cbar');if(b)r.setProperty('--cbarh',b.offsetHeight+'px')}
 addEventListener('resize',setH);
 function pdfHTML(k,c,ci){
- const [y,t]=c.ex.split('-'),name={v:'Opgavenbundel',a:'Correctievoorschrift',b:'Uitwerkbijlage'}[k];
+ const [y,t]=c.ex.split('-'),name={v:'Opgavenbundel',a:'Correctievoorschrift',b:'Uitwerkbijlage',i:'Bijlage (informatie)'}[k];
  const {pg,f,href}=pdfSrc(k,ci);
  if(!f)return `<div class="empty">${k==='b'?'Deze uitwerkbijlage is niet openbaar beschikbaar.':'Dit document ontbreekt.'}</div>`;
  const src=String(f[1]).includes('nvon')?'NVON (newsroom.nvon.nl), overgenomen van College voor Toetsen en Examens':'College voor Toetsen en Examens, examenblad.nl';
- return `<div class="pdf"><div class="pdfbar"><b>${name} ${vak} ${lv} ${y}-${t}</b><span style="color:var(--mute)">${pg?`pagina ${esc(pg)}`:'eerste pagina'}${k==='b'&&ci[3]?` · bij vraag ${esc(ci[3])}`:''} · <a href="${esc(href)}" target="_blank" rel="noopener" style="color:var(--acc)">open groot</a></span></div>
+ return `<div class="pdf"><div class="pdfbar"><b>${name} ${vak} ${lv} ${y}-${t}</b><span style="color:var(--mute)">${pg?`pagina ${esc(pg)}`:'eerste pagina'}${k==='b'&&ci[3]?` · bij vraag ${esc(ci[3])}`:''}${k==='i'&&ci[10]?` · bij vraag ${esc(ci[10])}`:''} · <a href="${esc(href)}" target="_blank" rel="noopener" style="color:var(--acc)">open groot</a></span></div>
  <iframe class="pdfv" src="${esc(href)}" title="${name}"></iframe>
  <div class="src">Bron: ${src}. Ongewijzigd overgenomen.</div></div>`}
 function vVg(){
@@ -509,7 +509,7 @@ function instHint(){return '';
 if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 if('caches' in window)caches.keys().then(ks=>ks.filter(k=>k.startsWith('ezb-')).forEach(k=>caches.delete(k))).catch(()=>{});
 const PDFC='ezb-pdf';
-function lvPdfs(){const m=new Set();for(const v of Object.values(D[lv].c||{}))for(const i of [5,6,7])if(v[i])m.add(new URL('app/pdf/'+encodeURIComponent((window.EZB_NAMEN||{})[v[i][0]]||v[i][0]),location.href).href);return [...m]}
+function lvPdfs(){const m=new Set();for(const v of Object.values(D[lv].c||{}))for(const i of [5,6,7,9])if(v[i])m.add(new URL('app/pdf/'+encodeURIComponent((window.EZB_NAMEN||{})[v[i][0]]||v[i][0]),location.href).href);return [...m]}
 const mb=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':Math.round(b/1e6)+' MB';
 async function offlineUI(){
  const box=$('#offl');if(!box)return;
