@@ -1,0 +1,9 @@
+.git
+.github
+.assetsignore
+.nojekyll
+CNAME
+wrangler.toml
+worker
+app/pdf
+node_modules

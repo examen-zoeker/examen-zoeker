@@ -1,8 +1,5 @@
-# Cloudflare Pages: tijdelijke adressen en de testsite niet in zoekmachines
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
-
-https://:version.:project.pages.dev/*
+# Tijdelijke Cloudflare-adressen en de testsite niet in zoekmachines
+https://*.workers.dev/*
   X-Robots-Tag: noindex
 
 /test/*
